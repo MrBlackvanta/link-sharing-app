@@ -12,10 +12,12 @@ export default function TextField({
   error,
   isRow,
   Icon,
+  "aria-describedby": describedBy,
   ...props
 }: TextFieldProps) {
   const inputId = useId();
   const errorId = useId();
+  const descriptions = [describedBy, error && errorId].filter(Boolean);
 
   return (
     <div
@@ -37,7 +39,7 @@ export default function TextField({
           id={inputId}
           data-with-icon={Icon ? true : undefined}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={descriptions.join(" ") || undefined}
           className="v-field placeholder:text-grey data-with-icon:pl-10.75 md:aria-invalid:pr-37"
           {...props}
         />

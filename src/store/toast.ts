@@ -8,7 +8,9 @@ export type ToastKind =
   | "save-first"
   | "nothing-to-share"
   | "link-copied"
-  | "copy-failed";
+  | "copy-failed"
+  | "login-failed"
+  | "account-failed";
 
 export const toast = createStore<{ id: number; kind: ToastKind } | null>(null);
 

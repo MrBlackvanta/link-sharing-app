@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
 import { SITE_URL } from "@/data";
+import { existsSync } from "node:fs";
 import { expect, it } from "vite-plus/test";
 import sitemap from "./sitemap";
 
@@ -9,6 +9,7 @@ it("lists only routes that have a page behind them", () => {
     const candidates = [
       `src/app${path}/page.tsx`,
       `src/app/(editor)${path}/page.tsx`,
+      `src/app/(account)${path}/page.tsx`,
     ];
 
     expect(

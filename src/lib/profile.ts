@@ -11,6 +11,8 @@ type Name = Pick<Profile, "firstName" | "lastName">;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export const isEmail = (text: string) => EMAIL.test(text);
+
 export const emptyProfile: Profile = {
   firstName: "",
   lastName: "",
@@ -46,6 +48,6 @@ export function profileProblems(profile: Profile): ProfileProblems {
   return {
     ...(!firstName && { firstName: PROBLEMS.empty }),
     ...(!lastName && { lastName: PROBLEMS.empty }),
-    ...(email && !EMAIL.test(email) && { email: PROBLEMS.email }),
+    ...(email && !isEmail(email) && { email: PROBLEMS.email }),
   };
 }
