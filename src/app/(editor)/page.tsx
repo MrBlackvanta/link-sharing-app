@@ -1,3 +1,4 @@
+import { PageIntro } from "@/components/ui";
 import { SITE_NAME } from "@/data";
 import { pageMetadata } from "@/lib";
 
@@ -10,8 +11,11 @@ export const metadata = pageMetadata({
 
 export default function LinksPage() {
   return (
-    <main className="grow">
-      <h1>Customize your links</h1>
-    </main>
+    <div className="flex grow flex-col gap-10 p-6 md:p-10">
+      <PageIntro
+        title="Customize your links"
+        description="Add/edit/remove links below and then share all your profiles with the world!"
+      />
+    </div>
   );
 }
