@@ -147,6 +147,30 @@ describe("coming back", () => {
     await isBack;
   });
 
+  it.each(["{", "5", "null", '{"email":{"a":1}}', '{"handle":"x"}'])(
+    "survives a damaged memory of it: %s",
+    async (damaged) => {
+      await createAccount(details);
+      localStorage.setItem(ACCOUNT_KEY, damaged);
+
+      const isBack = reload();
+      expect(account.getState()).toBeNull();
+
+      await isBack;
+      expect(account.getState()?.email).toBe(details.email);
+    },
+  );
+
+  it("drops a damaged address but keeps the email", async () => {
+    server.requests.mockRejectedValueOnce(new TypeError("offline"));
+    const { email } = details;
+    localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ email, handle: 5 }));
+
+    await reload();
+
+    expect(account.getState()).toEqual({ email, handle: null });
+  });
+
   it("picks up what was saved on another device", async () => {
     await createAccount(details);
     await savePage(mine);

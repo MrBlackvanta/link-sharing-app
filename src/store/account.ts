@@ -4,12 +4,14 @@ import {
   fetchAccount,
   isBlankPage,
   isSamePage,
+  parseAccount,
   PROBLEMS,
   RefusedError,
   sendAccountRemoval,
   sendLogin,
   sendLogout,
   sendNewAccount,
+  type Account,
   type AccountDetails,
   type AccountProblems,
   type EnterAccount,
@@ -19,8 +21,6 @@ import { createStore, useStore } from "./create-store";
 import { draft, keepSaved, saved } from "./draft";
 import { readStorage, removeStorage, writeStorage } from "./storage";
 import { showToast, type ToastKind } from "./toast";
-
-export type Account = Omit<AccountDetails, "page">;
 
 export const account = createStore<Account | null>(null);
 
@@ -45,7 +45,7 @@ export function isLoggedOut(error: unknown) {
 export async function restoreAccount() {
   const known = readStorage(ACCOUNT_KEY);
   if (!known) return;
-  account.setState(JSON.parse(known) as Account);
+  account.setState(parseAccount(known));
 
   const before = saved.getState();
   try {

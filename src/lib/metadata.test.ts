@@ -22,6 +22,20 @@ describe("pageMetadata", () => {
   });
 });
 
+describe("a page with no address of its own", () => {
+  const { alternates, openGraph } = pageMetadata({
+    title: "Lost",
+    description: "Nothing here",
+    path: null,
+  });
+
+  it("claims no canonical and no share url", () => {
+    expect(alternates).toEqual({ canonical: null });
+    expect(openGraph).toMatchObject({ title: "Lost" });
+    expect(openGraph).not.toHaveProperty("url");
+  });
+});
+
 describe("share card", () => {
   it("is served from the site's own origin", () => {
     const [image] = openGraphBase.images;

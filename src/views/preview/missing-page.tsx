@@ -1,17 +1,15 @@
 import Link from "next/link";
+import Notice from "./notice";
 
 export default function MissingPage() {
   return (
-    <div className="space-y-6 text-center">
-      <div className="space-y-2">
-        <h1 className="text-title-sm">There’s no page here</h1>
-        <p className="text-grey">
-          The address may have a typo, or its owner took the page down.
-        </p>
-      </div>
+    <Notice
+      title="There’s no page here"
+      description="The address may have a typo, or its owner took the page down."
+    >
       <Link href="/" className="v-btn-primary">
         Make your own page
       </Link>
-    </div>
+    </Notice>
   );
 }

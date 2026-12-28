@@ -1,13 +1,12 @@
 "use client";
 
-import { publicPath } from "@/lib";
+import { publicPath, type Account } from "@/lib";
 import {
   deleteAccount,
   logOut,
   showToast,
   useAccount,
   useHasUnsavedChanges,
-  type Account,
 } from "@/store";
 import Link from "next/link";
 import { useId, useRef, useTransition } from "react";

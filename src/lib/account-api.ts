@@ -1,14 +1,22 @@
 import type { LoginDetails } from "./account";
+import { parseJson, toRecord } from "./json";
 import { toPage } from "./page";
 import type { Page } from "./types";
 
 const TIMEOUT_MS = 15_000;
 
-export type AccountDetails = {
+export type Account = {
   email: string;
   handle: string | null;
-  page: Page | null;
 };
+
+export type AccountDetails = Account & { page: Page | null };
+
+export function parseAccount(text: string | null): Account | null {
+  const { email, handle } = toRecord(parseJson(text));
+  if (typeof email !== "string") return null;
+  return { email, handle: typeof handle === "string" ? handle : null };
+}
 
 export class RefusedError extends Error {
   constructor(readonly status: number) {

@@ -23,7 +23,7 @@ export const twitterBase = {
 type PageMetadata = {
   title: string;
   description: string;
-  path: string;
+  path: string | null;
 };
 
 export function pageMetadata({
@@ -35,7 +35,12 @@ export function pageMetadata({
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...openGraphBase, title, description, url: path },
+    openGraph: {
+      ...openGraphBase,
+      title,
+      description,
+      ...(path && { url: path }),
+    },
     twitter: { ...twitterBase, title, description },
   };
 }

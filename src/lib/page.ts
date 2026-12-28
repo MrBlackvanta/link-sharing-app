@@ -1,4 +1,5 @@
 import { platformById, type PlatformId } from "@/data";
+import { parseJson, toRecord } from "./json";
 import { MAX_LINKS } from "./links";
 import { emptyProfile, fullName } from "./profile";
 import type { Page, Profile, ProfileLink } from "./types";
@@ -67,18 +68,6 @@ function toLinks(value: unknown): ProfileLink[] {
 
 function isPlatform(value: unknown): value is PlatformId {
   return typeof value === "string" && Object.hasOwn(platformById, value);
-}
-
-function parseJson(text: string | null): unknown {
-  try {
-    return JSON.parse(text ?? "null");
-  } catch {
-    return null;
-  }
-}
-
-function toRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null ? { ...value } : {};
 }
 
 function toText(value: unknown) {

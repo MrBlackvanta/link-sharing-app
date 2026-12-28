@@ -18,6 +18,10 @@ export function fail(status: number, message: string): never {
   throw new HttpError(status, message);
 }
 
+export function logError(error: unknown) {
+  console.error(error);
+}
+
 export function respond(body?: unknown, cookie?: string) {
   const headers = new Headers({ "cache-control": "no-store" });
   if (cookie) headers.set("set-cookie", cookie);
@@ -35,7 +39,7 @@ export function endpoint(handle: Handler) {
       }
       return await handle(request, env.DB);
     } catch (error) {
-      if (!(error instanceof HttpError)) console.error(error);
+      if (!(error instanceof HttpError)) logError(error);
       const { status, message } =
         error instanceof HttpError
           ? error

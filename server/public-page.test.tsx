@@ -147,10 +147,50 @@ describe("an address with nothing behind it", () => {
     expect(page.querySelector("h1")?.textContent).toBe(NOTHING);
   });
 
-  it("leaves other files, and a missing database, to the host", async () => {
+  it("leaves other files to the host", async () => {
     expect((await visit("/u/__next._tree.txt")).html).toBe("static");
+  });
+});
 
+describe("while the database is down", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it.each([
+    ["it was never connected", undefined],
+    [
+      "it fails",
+      {
+        prepare: () => {
+          throw new Error("D1_ERROR: internal detail");
+        },
+        batch: vi.fn(),
+      },
+    ],
+  ])("offers another try when %s", async (_, db) => {
+    const path = await publish({ profile: ben, links });
+    server.env.DB = db;
+
+    const { response, html, page, meta } = await visit(path);
+
+    expect(response.status).toBe(503);
+    expect(page.querySelector("h1")?.textContent).toBe(
+      "This page can’t load right now",
+    );
+    expect(page.querySelector("main a")?.getAttribute("href")).toBe(path);
+    expect(page.title).toBe("Page unavailable | devlinks");
+    expect(meta("og:title")).toBe(page.title);
+    expect(page.querySelector("script, header")).toBeNull();
+    expect(html).not.toContain("internal detail");
+  });
+
+  it("leaves a trace for whoever fixes it", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     server.env.DB = undefined;
-    expect((await visit("/u/ben-wright-4f2k")).html).toBe("static");
+
+    await visit("/u/ben-wright-4f2k");
+
+    expect(log).toHaveBeenCalledOnce();
   });
 });
