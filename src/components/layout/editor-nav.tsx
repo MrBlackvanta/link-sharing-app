@@ -28,7 +28,7 @@ export default function EditorNav() {
               {pathname === href && (
                 <TabMarker
                   lastBox={lastMarkerBox}
-                  className="absolute inset-0 -z-10 rounded-control bg-light-purple"
+                  className="absolute inset-0 -z-10 rounded-control bg-light-purple forced-colors:border"
                 />
               )}
               <Icon className="size-5" />

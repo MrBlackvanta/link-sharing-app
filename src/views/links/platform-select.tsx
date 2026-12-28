@@ -180,7 +180,7 @@ export default function PlatformSelect({
               aria-labelledby={labelId}
               onMouseDown={(event) => event.preventDefault()}
               data-upward={isUpward || undefined}
-              className="absolute inset-x-0 top-full z-10 mt-4 max-h-85.75 scrollbar-thin overflow-y-auto rounded-control bg-white shadow-float inset-ring inset-ring-line peer-focus-visible/trigger:*:data-active:outline-2 peer-focus-visible/trigger:*:data-active:-outline-offset-2 peer-focus-visible/trigger:*:data-active:outline-purple data-upward:top-auto data-upward:bottom-full data-upward:mt-0 data-upward:mb-4"
+              className="absolute inset-x-0 top-full z-10 mt-4 max-h-85.75 scrollbar-thin overflow-y-auto rounded-control bg-white shadow-float inset-ring inset-ring-line peer-focus-visible/trigger:*:data-active:outline-2 peer-focus-visible/trigger:*:data-active:-outline-offset-2 peer-focus-visible/trigger:*:data-active:outline-purple data-upward:top-auto data-upward:bottom-full data-upward:mt-0 data-upward:mb-4 forced-colors:border"
             >
               {platforms.map((platform, index) => (
                 <div

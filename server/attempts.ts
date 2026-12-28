@@ -6,13 +6,13 @@ const DAY = 24 * 60 * MINUTE;
 
 type Limit = { key: string; max: number; windowMs: number };
 
-export const loginLimits = (address: string, email: string): Limit[] => [
-  { key: `login:${address}`, max: 30, windowMs: 15 * MINUTE },
+export const loginLimits = (network: string, email: string): Limit[] => [
+  { key: `login:${network}`, max: 30, windowMs: 15 * MINUTE },
   { key: loginKey(email), max: 10, windowMs: 15 * MINUTE },
 ];
 
-export const newAccountLimits = (address: string): Limit[] => [
-  { key: `account:${address}`, max: 10, windowMs: DAY },
+export const newAccountLimits = (network: string): Limit[] => [
+  { key: `account:${network}`, max: 10, windowMs: DAY },
   { key: "account", max: 300, windowMs: DAY },
 ];
 
@@ -26,22 +26,21 @@ function loginKey(email: string) {
 
 export async function countAttempt(db: Database, limits: Limit[]) {
   const now = Date.now();
-  const [, ...counted] = await db.batch<{ count: number }>([
-    db.prepare("delete from attempts where resets_at <= ?1").bind(now),
-    ...limits.map(({ key, windowMs }) =>
+  for (const { key, max, windowMs } of limits) {
+    const [, counted] = await db.batch([
+      db.prepare("delete from attempts where resets_at <= ?1").bind(now),
       db
         .prepare(
           `insert into attempts (key, count, resets_at) values (?1, 1, ?2)
-           on conflict (key) do update set count = count + 1
+           on conflict (key) do update set count = count + 1 where count < ?3
            returning count`,
         )
-        .bind(key, now + windowMs),
-    ),
-  ]);
-  const isOver = limits.some(
-    ({ max }, index) => counted[index].results[0].count > max,
-  );
-  if (isOver) fail(429, "Too many tries. Wait a while, then try again");
+        .bind(key, now + windowMs, max),
+    ]);
+    if (counted.results.length === 0) {
+      fail(429, "Too many tries. Wait a while, then try again");
+    }
+  }
 }
 
 export async function forgetLoginAttempts(db: Database, email: string) {

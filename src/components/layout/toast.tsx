@@ -102,7 +102,7 @@ export default function Toast() {
         {notice && (
           <span
             key={toast.id}
-            className="flex items-center gap-2 rounded-card bg-dark-grey px-6 py-4 font-semibold text-light-grey shadow-float"
+            className="flex items-center gap-2 rounded-card bg-dark-grey px-6 py-4 font-semibold text-light-grey shadow-float forced-colors:border"
           >
             <notice.Icon className="size-5 shrink-0 text-grey" />
             {notice.message}

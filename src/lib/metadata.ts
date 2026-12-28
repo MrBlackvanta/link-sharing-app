@@ -5,7 +5,7 @@ const shareImage = {
   url: "/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: `The ${SITE_NAME} editor, with a list of links beside a phone showing the finished page.`,
+  alt: `A phone showing a finished ${SITE_NAME} page: a photo, a name, an email and a colorful button for each link.`,
 };
 
 export const openGraphBase = {

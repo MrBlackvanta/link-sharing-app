@@ -31,6 +31,14 @@ async function signUp(body: object = {}) {
 
 const statusOf = async (response: Promise<Response>) => (await response).status;
 
+const signUpFrom = (address: string, email = EMAIL) =>
+  statusOf(
+    server.send("POST", "/api/account", {
+      body: JSON.stringify({ ...details, email }),
+      headers: { "cf-connecting-ip": address },
+    }),
+  );
+
 describe("creating an account", () => {
   it("logs in with a cookie scripts can’t read, and stores no password", async () => {
     const response = await server.sendJson("POST", "/api/account", details);
@@ -82,6 +90,7 @@ describe("creating an account", () => {
     ["a short password", { password: "1234567" }],
     ["no password", { password: undefined }],
     ["an email that isn’t text", { email: 1 }],
+    ["an email too long to exist", { email: `${"b".repeat(250)}@example.com` }],
   ])("refuses %s", async (_, body) => {
     expect((await signUp(body)).status).toBe(400);
     expect(server.count("accounts")).toBe(0);
@@ -98,6 +107,21 @@ describe("creating an account", () => {
     vi.useFakeTimers({ now: Date.now() + 24 * 60 * 60_000, toFake: ["Date"] });
     expect((await signUp()).status).toBe(200);
     vi.useRealTimers();
+  });
+
+  it("counts a whole home network as one address", async () => {
+    for (let index = 0; index < 10; index += 1) {
+      await signUpFrom(`2a02:908:1:2::${index}`, `${index}@example.com`);
+    }
+    expect(await signUpFrom("2a02:908:1:2:3:4:5:6")).toBe(429);
+    expect(await signUpFrom("2a02:908:1:3::1")).toBe(200);
+  });
+
+  it("never lets one address use up the day for everyone", async () => {
+    for (let index = 0; index < 310; index += 1) {
+      await signUpFrom("203.0.113.1", `${index}@example.com`);
+    }
+    expect(await signUpFrom("203.0.113.2")).toBe(200);
   });
 });
 

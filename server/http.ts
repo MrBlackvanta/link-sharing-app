@@ -76,6 +76,15 @@ function parseObject(text: string): Json | null {
   }
 }
 
-export function clientAddress(request: Request) {
-  return request.headers.get("cf-connecting-ip") ?? "unknown";
+export function clientNetwork(request: Request) {
+  const address = request.headers.get("cf-connecting-ip") ?? "unknown";
+  return address.includes(":") ? homeNetwork(address) : address;
+}
+
+function homeNetwork(ipv6: string) {
+  const [start, end = []] = ipv6
+    .split("::")
+    .map((half) => half.split(":").filter(Boolean));
+  const zeros = Array<string>(8 - start.length - end.length).fill("0");
+  return [...start, ...zeros, ...end].slice(0, 4).join(":");
 }

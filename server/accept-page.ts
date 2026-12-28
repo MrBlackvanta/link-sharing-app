@@ -1,7 +1,6 @@
 import {
   isEmail,
   linkProblem,
-  MAX_EMAIL_LENGTH,
   MAX_NAME_LENGTH,
   toPage,
   trimmedProfile,
@@ -26,7 +25,6 @@ function isAcceptable({ firstName, lastName, email, photo }: Profile) {
   return (
     firstName.length <= MAX_NAME_LENGTH &&
     lastName.length <= MAX_NAME_LENGTH &&
-    email.length <= MAX_EMAIL_LENGTH &&
     (!email || isEmail(email)) &&
     (!photo || (photo.length <= MAX_PHOTO_LENGTH && JPEG.test(photo)))
   );

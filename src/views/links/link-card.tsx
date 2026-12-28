@@ -40,7 +40,7 @@ export default function LinkCard({
       <fieldset
         aria-labelledby={headingId}
         data-lifted={mode === "lifted" || undefined}
-        className="space-y-3 rounded-card bg-light-grey p-5 v-fades group-data-dragging/card:shadow-float data-lifted:shadow-focus data-lifted:inset-ring data-lifted:inset-ring-purple"
+        className="space-y-3 rounded-card bg-light-grey p-5 v-fades group-data-dragging/card:shadow-float data-lifted:shadow-focus data-lifted:inset-ring data-lifted:inset-ring-purple forced-colors:data-lifted:border"
       >
         <CardHeader
           headingId={headingId}

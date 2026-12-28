@@ -6,7 +6,7 @@ import {
   loginLimits,
 } from "../../server/attempts";
 import {
-  clientAddress,
+  clientNetwork,
   endpoint,
   fail,
   readJson,
@@ -23,7 +23,7 @@ import {
 export const onRequestPost = endpoint(async (request, db) => {
   const body = await readJson(request);
   const { email, password } = readLogin(body);
-  await countAttempt(db, loginLimits(clientAddress(request), email));
+  await countAttempt(db, loginLimits(clientNetwork(request), email));
 
   const found = await findAccount(db, email);
   const isRight = await verifyPassword(password, found?.password);

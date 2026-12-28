@@ -42,7 +42,7 @@ export default function PhotoPicker() {
       <div className="flex flex-col gap-6 md:flex-row md:items-center">
         <label
           data-filled={photo ? true : undefined}
-          className="relative grid size-48.25 shrink-0 place-content-center justify-items-center gap-2 overflow-clip rounded-card bg-light-purple font-semibold text-purple outline-offset-2 outline-purple v-fades hover:shadow-focus has-focus-visible:outline-2 data-filled:text-white"
+          className="relative grid size-48.25 shrink-0 place-content-center justify-items-center gap-2 overflow-clip rounded-card bg-light-purple font-semibold text-purple outline-offset-2 outline-purple v-fades hover:shadow-focus has-focus-visible:outline-2 data-filled:text-white forced-colors:border"
         >
           <AnimateChanges container={photoRef} watch={photo} onEnter={fadeIn}>
             <span ref={photoRef} className="absolute inset-0">

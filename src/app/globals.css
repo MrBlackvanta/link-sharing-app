@@ -84,7 +84,7 @@
 }
 
 @utility v-btn-primary {
-  @apply flex items-center justify-center rounded-control bg-purple px-6.75 py-2.75 font-semibold text-white not-aria-disabled:hover:bg-hover-purple not-aria-disabled:hover:text-dark-grey not-aria-disabled:hover:shadow-focus;
+  @apply flex items-center justify-center rounded-control bg-purple px-6.75 py-2.75 font-semibold text-white not-aria-disabled:hover:bg-hover-purple not-aria-disabled:hover:text-dark-grey not-aria-disabled:hover:shadow-focus forced-colors:border;
 }
 
 @utility v-btn-secondary {
@@ -96,7 +96,7 @@
 }
 
 @utility v-dialog {
-  @apply m-auto w-[min(100%-2rem,29.75rem)] rounded-card bg-white p-6 text-dark-grey md:p-10;
+  @apply m-auto w-[min(100%-2rem,29.75rem)] rounded-card bg-white p-6 text-dark-grey md:p-10 forced-colors:border;
   @apply scale-96 open:scale-100 starting:open:scale-96;
 
   &,
@@ -115,7 +115,7 @@
 }
 
 @utility v-btn-danger {
-  @apply flex items-center justify-center rounded-control bg-red px-6.75 py-2.75 font-semibold text-white not-aria-disabled:hover:shadow-focus;
+  @apply flex items-center justify-center rounded-control bg-red px-6.75 py-2.75 font-semibold text-white not-aria-disabled:hover:shadow-focus forced-colors:border;
 }
 
 @layer base {

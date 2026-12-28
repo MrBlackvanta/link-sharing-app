@@ -7,7 +7,7 @@ import {
 } from "../../server/accounts";
 import { countAttempt, newAccountLimits } from "../../server/attempts";
 import {
-  clientAddress,
+  clientNetwork,
   endpoint,
   fail,
   readJson,
@@ -28,7 +28,7 @@ export const onRequestGet = endpoint(async (request, db) =>
 export const onRequestPost = endpoint(async (request, db) => {
   const body = await readJson(request);
   const { email, password } = readNewAccount(body);
-  await countAttempt(db, newAccountLimits(clientAddress(request)));
+  await countAttempt(db, newAccountLimits(clientNetwork(request)));
 
   const created =
     (await insertAccount(db, email, await hashPassword(password))) ??

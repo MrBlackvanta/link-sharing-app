@@ -13,6 +13,8 @@ My solution to the [Link-sharing app](https://www.frontendmentor.io/challenges/l
 - React
 - TypeScript
 - Tailwind CSS
+- Cloudflare Pages Functions
+- Cloudflare D1
 
 ## Author
 

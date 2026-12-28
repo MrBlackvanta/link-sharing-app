@@ -15,7 +15,7 @@ export default function ProfileLinkButton({
       href={profileUrl(platform, url) ?? undefined}
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex items-center gap-2 rounded-control p-4 [[href]]:hover:shadow-focus ${platformColors[platform]}`}
+      className={`flex items-center gap-2 rounded-control p-4 forced-colors:border [[href]]:hover:shadow-focus ${platformColors[platform]}`}
     >
       <PlatformIcon platform={platform} className="size-5" />
       <span className="grow">{platformById[platform].name}</span>
