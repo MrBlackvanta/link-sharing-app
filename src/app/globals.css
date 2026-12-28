@@ -8,9 +8,52 @@
   --color-*: initial;
   --color-white: #ffffff;
   --color-light-grey: #fafafa;
+  --color-skeleton: #eeeeee;
+  --color-line: #d9d9d9;
   --color-grey: #737373;
   --color-dark-grey: #333333;
+  --color-ink: #1a1a1a;
   --color-purple: #633cff;
+  --color-hover-purple: #beadff;
+  --color-light-purple: #efebff;
+  --color-red: #e91a25;
+  --color-photo-scrim: rgb(0 0 0 / 0.55);
+
+  --color-codepen: #2e2e2e;
+  --color-codewars: #8a1a50;
+  --color-devto: #333333;
+  --color-facebook: #2442ac;
+  --color-freecodecamp: #302267;
+  --color-github: #1a1a1a;
+  --color-gitlab: #dc3a12;
+  --color-hashnode: #0330d1;
+  --color-linkedin: #2d68ff;
+  --color-stack-overflow: #ec7100;
+  --color-twitch: #d51eb2;
+  --color-twitter: #43b7e9;
+  --color-youtube: #e32b2f;
+
+  --text-*: initial;
+  --text-title: 2rem;
+  --text-title--font-weight: 700;
+  --text-title-sm: 1.5rem;
+  --text-title-sm--font-weight: 700;
+  --text-phone-name: 1.125rem;
+  --text-phone-name--font-weight: 600;
+  --text-phone-email: 0.875rem;
+  --text-caption: 0.75rem;
+
+  --tracking-*: initial;
+
+  --radius-*: initial;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-profile: 1.5rem;
+  --radius-band: 2rem;
+
+  --shadow-*: initial;
+  --shadow-focus: 0 0 2rem rgb(99 60 255 / 0.25);
+  --shadow-float: 0 0 2rem rgb(0 0 0 / 0.1);
 }
 
 @theme inline {
