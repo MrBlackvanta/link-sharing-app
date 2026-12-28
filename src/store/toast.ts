@@ -2,7 +2,13 @@ import { createStore, useStore } from "./create-store";
 
 export const TOAST_MS = 4000;
 
-export type ToastKind = "saved" | "save-failed";
+export type ToastKind =
+  | "saved"
+  | "save-failed"
+  | "save-first"
+  | "nothing-to-share"
+  | "link-copied"
+  | "copy-failed";
 
 export const toast = createStore<{ id: number; kind: ToastKind } | null>(null);
 

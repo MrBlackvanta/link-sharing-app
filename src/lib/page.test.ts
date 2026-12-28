@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { MAX_LINKS } from "./links";
-import { emptyPage, isSamePage, parsePage } from "./page";
+import { emptyPage, isBlankPage, isSamePage, parsePage } from "./page";
 import type { Page } from "./types";
 
 const page: Page = {
@@ -85,5 +85,25 @@ describe("isSamePage", () => {
     ["added link", { links: [first, second, first] }],
   ])("notices a different %s", (_, change) => {
     expect(isSamePage(page, { ...page, ...change })).toBe(false);
+  });
+});
+
+describe("isBlankPage", () => {
+  const { profile, links } = page;
+
+  it.each([
+    ["nothing", {}, [], true],
+    ["only spaces", { firstName: " ", email: " " }, [], true],
+    ["a link", {}, links, false],
+    ["a last name", { lastName: profile.lastName }, [], false],
+    ["an email", { email: profile.email }, [], false],
+    ["a photo", { photo: profile.photo }, [], false],
+  ])("with %s", (_, changes, pageLinks, isBlank) => {
+    expect(
+      isBlankPage({
+        profile: { ...emptyPage.profile, ...changes },
+        links: pageLinks,
+      }),
+    ).toBe(isBlank);
   });
 });

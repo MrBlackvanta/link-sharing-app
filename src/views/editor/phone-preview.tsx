@@ -1,7 +1,7 @@
 import { ArrowRightIcon, PhoneFrame } from "@/components/icons";
 import { platformColors, PlatformIcon } from "@/components/platform";
 import { platformById } from "@/data";
-import { fullName, type Profile, type ProfileLink } from "@/lib";
+import { isBlankPage, type Profile, type ProfileLink } from "@/lib";
 import { useEffect, useRef } from "react";
 import PhoneIdentity from "./phone-identity";
 
@@ -31,17 +31,12 @@ export default function PhonePreview({
   const emptySlots = showEmptySlots
     ? Math.max(0, VISIBLE_SLOTS - links.length)
     : 0;
-  const isBlank =
-    links.length === 0 &&
-    !fullName(profile) &&
-    !profile.email.trim() &&
-    !profile.photo;
 
   return (
     <div className="relative">
       <PhoneFrame className="text-grey" />
       <div className="absolute inset-x-0 top-16 bottom-4.75 mx-auto flex w-59.25 flex-col">
-        {isBlank && (
+        {isBlankPage({ profile, links }) && (
           <p className="sr-only">
             Your page is empty. Add a link or your name to see it here.
           </p>

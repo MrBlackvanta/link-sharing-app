@@ -1,6 +1,6 @@
 import { platformById, type PlatformId } from "@/data";
 import { MAX_LINKS } from "./links";
-import { emptyProfile } from "./profile";
+import { emptyProfile, fullName } from "./profile";
 import type { Page, Profile, ProfileLink } from "./types";
 
 export const emptyPage: Page = { profile: emptyProfile, links: [] };
@@ -8,6 +8,15 @@ export const emptyPage: Page = { profile: emptyProfile, links: [] };
 export function parsePage(text: string | null): Page {
   const page = parseRecord(text);
   return { profile: toProfile(page.profile), links: toLinks(page.links) };
+}
+
+export function isBlankPage({ profile, links }: Page) {
+  return (
+    links.length === 0 &&
+    !fullName(profile) &&
+    !profile.email.trim() &&
+    !profile.photo
+  );
 }
 
 export function isSamePage(first: Page, second: Page) {

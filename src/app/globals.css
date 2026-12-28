@@ -6,6 +6,7 @@
 
 @custom-variant tall (@media (min-height: 45rem));
 @custom-variant roomy (@media (min-height: 30rem));
+@custom-variant restoring (:where([data-restoring-links], [data-restoring-profile]) &);
 
 @theme {
   --color-*: initial;
