@@ -1,5 +1,7 @@
+import { AnimateChanges } from "@/components/motion";
 import { Avatar } from "@/components/ui";
-import { fullName, type Profile } from "@/lib";
+import { fadeIn, fullName, type Profile } from "@/lib";
+import { useRef } from "react";
 
 type PhoneIdentityProps = {
   profile: Profile;
@@ -8,10 +10,19 @@ type PhoneIdentityProps = {
 export default function PhoneIdentity({ profile }: PhoneIdentityProps) {
   const name = fullName(profile);
   const email = profile.email.trim();
+  const avatarRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="flex shrink-0 flex-col items-center text-center in-data-[restoring-profile=name-only]:h-37 in-data-[restoring-profile=with-email]:h-44.25">
-      <Avatar profile={profile} className="size-24" />
+      <AnimateChanges
+        container={avatarRef}
+        watch={profile.photo}
+        onEnter={fadeIn}
+      >
+        <div ref={avatarRef}>
+          <Avatar key={profile.photo} profile={profile} className="size-24" />
+        </div>
+      </AnimateChanges>
       {name ? (
         <p className="mt-6.25 max-w-full text-phone-name wrap-anywhere">
           {name}

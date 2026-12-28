@@ -1,4 +1,5 @@
 import { PageKeeper, Signature, Toast } from "@/components/layout";
+import { PageTracker } from "@/components/motion";
 import { SITE_URL } from "@/data";
 import { openGraphBase, PREPAINT_SCRIPT, twitterBase } from "@/lib";
 import type { Metadata, Viewport } from "next";
@@ -39,6 +40,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
         <PageKeeper />
         {children}
+        <PageTracker />
         <Signature />
         <Toast />
       </body>

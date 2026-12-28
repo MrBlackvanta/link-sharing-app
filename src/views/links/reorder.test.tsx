@@ -1,4 +1,6 @@
+import { startAnimatingChanges } from "@/components/motion";
 import { addLink, draft } from "@/store";
+import { movesOf } from "@/test/animations";
 import { EditorPhone } from "@/views/editor";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -14,6 +16,11 @@ const CARD_HEIGHT = 226;
 beforeEach(() => {
   draft.setState(draft.getInitialState());
   vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
+    function (this: HTMLElement) {
+      return this.getBoundingClientRect().top;
+    },
+  );
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
       const card = this.closest("ol > li");
@@ -125,6 +132,18 @@ describe("reordering with the keyboard", () => {
       "Press Space to pick up the link, the arrow keys to move it, and Space again to drop it. Escape puts it back.",
     );
   });
+});
+
+it("keeps a card moved by the keyboard in view", async () => {
+  const user = setUp();
+  handle(1).focus();
+  await user.keyboard(" ");
+  const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+  const card = handle(1).closest("li");
+
+  await user.keyboard("{ArrowDown}");
+
+  expect(scrollIntoView.mock.contexts).toEqual([card]);
 });
 
 describe("reordering without dragging", () => {
@@ -256,6 +275,47 @@ describe.each(["mouse", "touch"])("dragging with a %s", (pointerType) => {
     send("pointerup");
 
     expect(order()).toBe("Li Gi Fr Tw");
+  });
+
+  it("glides the neighbour out of the way, then settles the card", () => {
+    setUp();
+    startAnimatingChanges();
+    const cards = screen.getAllByRole("group").map(cardOf);
+    for (const card of cards) {
+      const read = (name: string) =>
+        Number.parseFloat(card.style.getPropertyValue(name)) || 0;
+      card.getBoundingClientRect = () => {
+        const place = [...card.parentElement!.children].indexOf(card) * SLOT;
+        const offset = "dragging" in card.dataset ? read("--drag-y") : 0;
+        const top = place + read("--shift") + offset;
+        return new DOMRect(0, top, 700, CARD_HEIGHT);
+      };
+    }
+    const { dragBy, send } = press(1);
+
+    dragBy(200);
+    expect(movesOf(cards[1])[0].translate).toEqual(["0px 250px", "0 0"]);
+    expect(movesOf(cards[0])).toEqual([]);
+
+    send("pointerup");
+    expect(movesOf(cards[1])).toHaveLength(1);
+    expect(movesOf(cards[0])[0].translate).toEqual(["0px -50px", "0 0"]);
+  });
+
+  it("measures the slots at rest when it is grabbed mid glide", () => {
+    setUp();
+    const second = cardOf(screen.getAllByRole("group")[1]);
+    let offset = 200;
+    second.getAnimations = () =>
+      [{ id: "glide", cancel: () => (offset = 0) }] as unknown as Animation[];
+    second.getBoundingClientRect = () =>
+      new DOMRect(0, SLOT + offset, 700, CARD_HEIGHT);
+    const { dragBy, send } = press(1);
+
+    dragBy(200);
+    send("pointerup");
+
+    expect(order()).toBe("Fr Gi Tw Li");
   });
 
   it("treats a shaky press as a click", () => {

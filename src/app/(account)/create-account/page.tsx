@@ -1,3 +1,4 @@
+import { PageStage } from "@/components/motion";
 import { PageIntro } from "@/components/ui";
 import { SITE_NAME } from "@/data";
 import { pageMetadata } from "@/lib";
@@ -11,7 +12,7 @@ export const metadata = pageMetadata({
 
 export default function CreateAccountPage() {
   return (
-    <>
+    <PageStage axis="x" className="space-y-10">
       <PageIntro
         title="Create account"
         description="Let’s get you started sharing your links!"
@@ -24,6 +25,6 @@ export default function CreateAccountPage() {
           href="/login"
         />
       </div>
-    </>
+    </PageStage>
   );
 }

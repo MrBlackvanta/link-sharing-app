@@ -1,3 +1,4 @@
+import { startAnimatingChanges } from "@/components/motion";
 import { MAX_LINKS } from "@/lib";
 import { addLink, draft } from "@/store";
 import { EditorPhone } from "@/views/editor";
@@ -137,14 +138,10 @@ describe("LinksEditor", () => {
     expect(addButton()).toBeEnabled();
   });
 
-  it("scrolls the phone to a link added past its last slot, but not on a bulk load", () => {
+  it("scrolls the phone to a link added past its last slot, but not on a restored page", () => {
     setUp(5);
     vi.spyOn(phone(), "scrollHeight", "get").mockReturnValue(900);
 
-    act(() => addLink());
-    expect(phone().scrollTop).toBe(900);
-
-    phone().scrollTop = 0;
     const { links } = draft.getState();
     act(() =>
       draft.setState({
@@ -156,5 +153,9 @@ describe("LinksEditor", () => {
       }),
     );
     expect(phone().scrollTop).toBe(0);
+
+    startAnimatingChanges();
+    act(() => addLink());
+    expect(phone().scrollTop).toBe(900);
   });
 });

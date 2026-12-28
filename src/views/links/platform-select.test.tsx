@@ -1,4 +1,6 @@
+import { startAnimatingChanges } from "@/components/motion";
 import type { PlatformId } from "@/data";
+import { installLayout, movesOf } from "@/test/animations";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -185,4 +187,34 @@ describe("PlatformSelect", () => {
     expect(scrolledTo).toHaveTextContent("Stack Overflow");
     expect(scrolledTo).toHaveRole("option");
   });
+});
+
+describe("the menu’s motion", () => {
+  it.each([
+    ["below", 0, "0 -8px"],
+    ["above", 700, "0 8px"],
+  ])(
+    "unfolds %s the field and folds back into it",
+    async (_side, top, near) => {
+      startAnimatingChanges();
+      installLayout();
+      const { user } = setUp();
+      vi.spyOn(trigger(), "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, top, 300, 48),
+      );
+
+      await user.click(trigger());
+      const menu = listbox()!;
+      expect(movesOf(menu)).toEqual([
+        { opacity: [0, 1], translate: [near, "0 0"] },
+      ]);
+
+      await user.click(trigger());
+      expect(menu.parentElement!.parentElement).toBe(document.body);
+      expect(movesOf(menu)[1]).toEqual({
+        opacity: [1, 0],
+        translate: ["0 0", near],
+      });
+    },
+  );
 });

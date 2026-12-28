@@ -1,5 +1,6 @@
 "use client";
 
+import { PageStage } from "@/components/motion";
 import { SaveBar } from "@/components/ui";
 import type { Page } from "@/lib";
 import { savePage, showToast } from "@/store";
@@ -35,7 +36,9 @@ export default function EditorForm({
 
   return (
     <form noValidate onSubmit={save} className="flex grow flex-col">
-      <div className="flex grow flex-col gap-10 p-6 md:p-10">{children}</div>
+      <PageStage axis="x" className="flex grow flex-col gap-10 p-6 md:p-10">
+        {children}
+      </PageStage>
       <SaveBar isDisabled={isDisabled} isPending={isPending} />
     </form>
   );

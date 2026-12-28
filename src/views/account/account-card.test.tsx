@@ -1,5 +1,6 @@
 import ProfilePage from "@/app/(editor)/profile/page";
 import { PageKeeper, Toast } from "@/components/layout";
+import { startAnimatingChanges } from "@/components/motion";
 import { emptyPage } from "@/lib";
 import {
   account,
@@ -10,8 +11,9 @@ import {
   savePage,
   toast,
 } from "@/store";
+import { installLayout, movesOf } from "@/test/animations";
 import { startServer } from "@/test/server";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -153,6 +155,36 @@ describe("with an account", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(status()).toHaveTextContent(/^Couldn’t delete it/);
+  });
+});
+
+describe("the card’s motion", () => {
+  it("cross-fades from one account to none", async () => {
+    installLayout();
+    const user = await open({ isLoggedIn: true });
+    startAnimatingChanges();
+    const whose = screen.getByText(EMAIL).parentElement!;
+
+    await user.click(press("Log out"));
+
+    expect(movesOf(whose)).toMatchObject([{ opacity: [1, 0] }]);
+    const login = card().getByRole("link", { name: "Login" });
+    expect(movesOf(login)).toEqual([{ opacity: [0, 1] }]);
+  });
+
+  it("ignores a press on a dialog that is already closing", async () => {
+    const user = await open({ isLoggedIn: true });
+    await user.click(press("Delete account"));
+    const dialog = screen.getByRole<HTMLDialogElement>("dialog");
+    const confirm = within(dialog).getByRole("button", {
+      name: "Delete account",
+    });
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    fireEvent.click(confirm);
+    await act(async () => {});
+
+    expect(screen.getByText(EMAIL)).toBeInTheDocument();
   });
 });
 

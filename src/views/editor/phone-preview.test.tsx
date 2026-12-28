@@ -1,5 +1,7 @@
+import { startAnimatingChanges } from "@/components/motion";
 import { platforms, type PlatformId } from "@/data";
 import { emptyProfile, type ProfileLink } from "@/lib";
+import { installLayout, movesOf } from "@/test/animations";
 import { render, screen, within } from "@testing-library/react";
 import { usePathname } from "next/navigation";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -125,6 +127,45 @@ describe("PhonePreview", () => {
     expect(screen.getByRole("list")).toHaveAttribute("tabindex", "0");
     expect(screen.getByRole("list")).toHaveAccessibleName("Links on your page");
   });
+});
+
+it("fades the grey slots when the editor moves to another tab", () => {
+  startAnimatingChanges();
+  installLayout();
+  const props = { profile: emptyProfile, links: toLinks(["github"]) };
+  const { rerender } = render(<PhonePreview {...props} showEmptySlots />);
+  const [link, slot] = within(screen.getByRole("list")).getAllByRole(
+    "listitem",
+    { hidden: true },
+  );
+
+  rerender(<PhonePreview {...props} showEmptySlots={false} />);
+
+  expect(movesOf(slot)).toMatchObject([{ opacity: [1, 0] }]);
+  expect(movesOf(link)).toEqual([]);
+});
+
+it("fades from the initials to the photo", () => {
+  startAnimatingChanges();
+  installLayout();
+  const ben = { ...emptyProfile, firstName: "Ben", lastName: "Wright" };
+  const { container, rerender } = render(
+    <PhonePreview profile={ben} links={[]} showEmptySlots />,
+  );
+  const letters = screen.getByText("BW");
+
+  rerender(
+    <PhonePreview
+      profile={{ ...ben, photo: "/ben.jpg" }}
+      links={[]}
+      showEmptySlots
+    />,
+  );
+
+  expect(movesOf(letters)).toMatchObject([{ opacity: [1, 0] }]);
+  expect(movesOf(container.querySelector("img")!)).toEqual([
+    { opacity: [0, 1] },
+  ]);
 });
 
 describe("EditorPhone", () => {

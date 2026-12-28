@@ -1,7 +1,10 @@
 "use client";
 
 import { LinkIcon, ProfileIcon, SaveIcon } from "@/components/icons";
+import { AnimateChanges } from "@/components/motion";
+import { move } from "@/lib";
 import { useToast, type ToastKind } from "@/store";
+import { useRef } from "react";
 
 type Notice = { Icon: typeof LinkIcon; message: string };
 
@@ -76,21 +79,36 @@ const notices: Record<ToastKind, Notice> = {
   },
 };
 
+function rise(toast: HTMLElement) {
+  move(toast, { opacity: [0, 1], translate: ["0 16px", "0 0"] });
+}
+
 export default function Toast() {
   const toast = useToast();
   const notice = toast && notices[toast.kind];
+  const ref = useRef<HTMLOutputElement>(null);
 
   return (
-    <output className="pointer-events-none fixed inset-x-4 bottom-10 z-30 flex justify-center max-md:in-has-data-save-bar:bottom-28">
-      {notice && (
-        <span
-          key={toast.id}
-          className="flex items-center gap-2 rounded-card bg-dark-grey px-6 py-4 font-semibold text-light-grey shadow-float"
-        >
-          <notice.Icon className="size-5 shrink-0 text-grey" />
-          {notice.message}
-        </span>
-      )}
-    </output>
+    <AnimateChanges
+      container={ref}
+      watch={toast?.id}
+      onEnter={rise}
+      exit={{ translate: "0 8px" }}
+    >
+      <output
+        ref={ref}
+        className="pointer-events-none fixed inset-x-4 bottom-10 z-30 flex justify-center max-md:in-has-data-save-bar:bottom-28"
+      >
+        {notice && (
+          <span
+            key={toast.id}
+            className="flex items-center gap-2 rounded-card bg-dark-grey px-6 py-4 font-semibold text-light-grey shadow-float"
+          >
+            <notice.Icon className="size-5 shrink-0 text-grey" />
+            {notice.message}
+          </span>
+        )}
+      </output>
+    </AnimateChanges>
   );
 }

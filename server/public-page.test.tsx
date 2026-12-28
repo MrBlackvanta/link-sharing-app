@@ -4,7 +4,10 @@ import { startServer } from "@/test/server";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/u/",
+  useRouter: () => ({}),
+}));
 
 const details = { email: "account@example.com", password: "correct horse" };
 const ben = {

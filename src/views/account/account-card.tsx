@@ -1,6 +1,7 @@
 "use client";
 
-import { publicPath, type Account } from "@/lib";
+import { AnimateChanges } from "@/components/motion";
+import { crossFadeIn, publicPath, type Account } from "@/lib";
 import {
   deleteAccount,
   logOut,
@@ -14,7 +15,22 @@ import LeaveDialog from "./leave-dialog";
 
 export default function AccountCard() {
   const account = useAccount();
+  const hasUnsavedChanges = useHasUnsavedChanges();
   const titleId = useId();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const logoutRef = useRef<HTMLDialogElement>(null);
+  const removalRef = useRef<HTMLDialogElement>(null);
+  const [isLeaving, startTransition] = useTransition();
+
+  async function leave() {
+    showToast(await logOut());
+  }
+
+  function askToLeave() {
+    if (isLeaving) return;
+    if (hasUnsavedChanges) logoutRef.current?.showModal();
+    else startTransition(leave);
+  }
 
   return (
     <section
@@ -24,8 +40,44 @@ export default function AccountCard() {
       <h2 id={titleId} className="text-grey">
         Account
       </h2>
-      <div className="flex min-h-29.5 flex-col items-start justify-between gap-4 in-data-restoring-account:invisible">
-        {account ? <LoggedIn {...account} /> : <LoggedOut />}
+      <div className="in-data-restoring-account:invisible">
+        <AnimateChanges
+          container={contentRef}
+          watch={account?.email}
+          onEnter={crossFadeIn}
+        >
+          <div
+            ref={contentRef}
+            className="flex min-h-29.5 flex-col items-start justify-between gap-4"
+          >
+            {account ? (
+              <LoggedIn
+                {...account}
+                isLeaving={isLeaving}
+                onLogOut={askToLeave}
+                onDelete={() => removalRef.current?.showModal()}
+              />
+            ) : (
+              <LoggedOut />
+            )}
+          </div>
+        </AnimateChanges>
+        <LeaveDialog
+          ref={logoutRef}
+          title="Log out without saving?"
+          description="You have changes that aren’t saved yet. Logging out drops them."
+          confirmLabel="Log out"
+          pendingLabel="Logging out…"
+          onConfirm={leave}
+        />
+        <LeaveDialog
+          ref={removalRef}
+          title="Delete your account?"
+          description="Your page and its link will stop working for everyone, right away. You can’t undo this."
+          confirmLabel="Delete account"
+          pendingLabel="Deleting…"
+          onConfirm={async () => showToast(await deleteAccount())}
+        />
       </div>
     </section>
   );
@@ -45,22 +97,19 @@ function LoggedOut() {
   );
 }
 
-function LoggedIn({ email, handle }: Account) {
-  const logoutRef = useRef<HTMLDialogElement>(null);
-  const removalRef = useRef<HTMLDialogElement>(null);
-  const hasUnsavedChanges = useHasUnsavedChanges();
-  const [isLeaving, startTransition] = useTransition();
+type LoggedInProps = Account & {
+  isLeaving: boolean;
+  onLogOut: () => void;
+  onDelete: () => void;
+};
 
-  async function leave() {
-    showToast(await logOut());
-  }
-
-  function askToLeave() {
-    if (isLeaving) return;
-    if (hasUnsavedChanges) logoutRef.current?.showModal();
-    else startTransition(leave);
-  }
-
+function LoggedIn({
+  email,
+  handle,
+  isLeaving,
+  onLogOut,
+  onDelete,
+}: LoggedInProps) {
   return (
     <>
       <div className="w-full space-y-1 wrap-anywhere">
@@ -78,35 +127,19 @@ function LoggedIn({ email, handle }: Account) {
         <button
           type="button"
           aria-disabled={isLeaving || undefined}
-          onClick={askToLeave}
+          onClick={onLogOut}
           className="v-btn-secondary aria-disabled:cursor-progress"
         >
           Log out
         </button>
         <button
           type="button"
-          onClick={() => removalRef.current?.showModal()}
+          onClick={onDelete}
           className="text-red hover:underline hover:underline-offset-4"
         >
           Delete account
         </button>
       </div>
-      <LeaveDialog
-        ref={logoutRef}
-        title="Log out without saving?"
-        description="You have changes that aren’t saved yet. Logging out drops them."
-        confirmLabel="Log out"
-        pendingLabel="Logging out…"
-        onConfirm={leave}
-      />
-      <LeaveDialog
-        ref={removalRef}
-        title="Delete your account?"
-        description="Your page and its link will stop working for everyone, right away. You can’t undo this."
-        confirmLabel="Delete account"
-        pendingLabel="Deleting…"
-        onConfirm={async () => showToast(await deleteAccount())}
-      />
     </>
   );
 }

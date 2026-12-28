@@ -1,11 +1,15 @@
 import { EditorHeader } from "@/components/layout";
+import { PageStage } from "@/components/motion";
 import { EditorPhone } from "@/views/editor";
 
 export default function EditorLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="mx-auto flex w-full max-w-360 grow flex-col md:gap-6 md:p-6">
+    <PageStage
+      axis="y"
+      className="mx-auto flex w-full max-w-360 grow flex-col md:gap-6 md:p-6"
+    >
       <EditorHeader />
       <div className="grid grow p-4 md:p-0 lg:grid-cols-[minmax(22.1875rem,1fr)_minmax(0,50.5rem)] lg:gap-6">
         <aside
@@ -16,10 +20,10 @@ export default function EditorLayout({
             <EditorPhone />
           </div>
         </aside>
-        <main className="flex min-w-0 flex-col rounded-card bg-white">
+        <main className="flex min-w-0 flex-col overflow-x-clip rounded-card bg-white">
           {children}
         </main>
       </div>
-    </div>
+    </PageStage>
   );
 }

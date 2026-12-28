@@ -1,5 +1,11 @@
 import { platformById } from "@/data";
-import { moveActive, movedIndex, type ProfileLink } from "@/lib";
+import {
+  moveActive,
+  movedIndex,
+  revealGliding,
+  scrollGliding,
+  type ProfileLink,
+} from "@/lib";
 import { moveLink } from "@/store";
 import { useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
@@ -57,10 +63,10 @@ export function useReorder(
   function stepUnderPointer(step: -1 | 1) {
     const target = current + step;
     if (target < 0 || target >= links.length) return;
-    const before = cardAt(current).getBoundingClientRect().top;
+    const card = cardAt(current);
+    const before = card.offsetTop;
     moveTo(target);
-    const after = cardAt(target).getBoundingClientRect().top;
-    window.scrollBy(0, after - before);
+    scrollGliding(card.closest("[data-stage]")!, card.offsetTop - before);
   }
 
   function putBack(id: string, origin: number) {
@@ -86,7 +92,7 @@ export function useReorder(
     if (target === null) return;
     event.preventDefault();
     moveTo(target);
-    cardAt(target).scrollIntoView({ block: "nearest" });
+    revealGliding(cardAt(target));
   }
 
   function startDrag(event: React.PointerEvent<HTMLElement>, index: number) {
@@ -124,7 +130,7 @@ export function useReorder(
           setSession(null);
           announce(index, "put back", index);
         });
-        cardAt(index).scrollIntoView({ block: "nearest" });
+        revealGliding(cardAt(index));
       },
     });
   }
@@ -134,7 +140,7 @@ export function useReorder(
   }
 
   function cardAt(index: number) {
-    return listRef.current!.children[index];
+    return cards()[index];
   }
 
   function placeOf(index: number) {
@@ -144,8 +150,12 @@ export function useReorder(
     return { index: shown, shift };
   }
 
+  const order = links.map(({ id }) => id);
+  if (session?.mode === "dragging") order.push(`to ${session.to}`);
+
   return {
     announcement,
+    arrangement: order.join(),
     modeOf: (id: string) => (id === session?.id ? session.mode : undefined),
     placeOf,
     toggleLift,

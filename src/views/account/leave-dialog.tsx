@@ -26,7 +26,7 @@ export default function LeaveDialog({
   const close = () => ref.current?.close();
 
   function confirm() {
-    if (isPending) return;
+    if (isPending || !ref.current?.open) return;
     startTransition(async () => {
       await onConfirm();
       close();
@@ -39,7 +39,7 @@ export default function LeaveDialog({
       closedby="any"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      className="m-auto w-[min(100%-2rem,29.75rem)] rounded-card bg-white p-6 text-dark-grey backdrop:bg-photo-scrim md:p-10"
+      className="v-dialog"
     >
       <h2 id={titleId} className="text-title-sm">
         {title}

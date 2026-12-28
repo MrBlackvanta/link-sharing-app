@@ -1,4 +1,10 @@
-import { clampOffset, dropIndex, edgeScrollSpeed, visibleBottom } from "@/lib";
+import {
+  clampOffset,
+  dropIndex,
+  edgeScrollSpeed,
+  settle,
+  visibleBottom,
+} from "@/lib";
 
 export const DRAG_DISTANCE = 5;
 export const LONGEST_FRAME_MS = 32;
@@ -54,6 +60,7 @@ export function followPointer({
 
   function begin() {
     isDragging = true;
+    cards.forEach(settle);
     spans = cards.map((element) => {
       const { top, bottom } = element.getBoundingClientRect();
       return { start: top, end: bottom };

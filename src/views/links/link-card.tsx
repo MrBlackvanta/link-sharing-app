@@ -31,15 +31,16 @@ export default function LinkCard({
 
   return (
     <li
+      data-held={mode !== undefined || undefined}
       data-dragging={mode === "dragging" || undefined}
       data-shifted={place.shift !== 0 || undefined}
       style={{ "--shift": `${place.shift}px` } as React.CSSProperties}
-      className="group/card data-dragging:relative data-dragging:z-20 data-dragging:translate-y-(--drag-y) data-shifted:translate-y-(--shift)"
+      className="group/card relative data-dragging:translate-y-(--drag-y) data-held:z-20 data-shifted:translate-y-(--shift)"
     >
       <fieldset
         aria-labelledby={headingId}
         data-lifted={mode === "lifted" || undefined}
-        className="space-y-3 rounded-card bg-light-grey p-5 group-data-dragging/card:shadow-float data-lifted:shadow-focus data-lifted:inset-ring data-lifted:inset-ring-purple"
+        className="space-y-3 rounded-card bg-light-grey p-5 v-fades group-data-dragging/card:shadow-float data-lifted:shadow-focus data-lifted:inset-ring data-lifted:inset-ring-purple"
       >
         <CardHeader
           headingId={headingId}

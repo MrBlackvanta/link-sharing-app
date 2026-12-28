@@ -1,6 +1,8 @@
 import { PageKeeper, Toast } from "@/components/layout";
+import { startAnimatingChanges } from "@/components/motion";
 import { PAGE_KEY } from "@/data";
 import { changeProfile, draft, saved, toast } from "@/store";
+import { installLayout, movesOf } from "@/test/animations";
 import { STORED_PHOTO, stubPhotos } from "@/test/photos";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -169,6 +171,26 @@ describe("the photo", () => {
     expect(upload()).toHaveFocus();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(removeButton()).not.toBeInTheDocument();
+  });
+});
+
+describe("the photo’s motion", () => {
+  it("fades in and out of the box, and leaves its button time to follow", async () => {
+    installLayout();
+    const user = setUp(ben);
+    startAnimatingChanges();
+
+    await user.upload(upload(), photoFile());
+    const button = await screen.findByRole("button", { name: /^Remove/ });
+    const photo = upload()
+      .closest("label")!
+      .querySelector("img")!.parentElement!;
+    expect(movesOf(photo)).toEqual([{ opacity: [0, 1] }]);
+    expect(movesOf(button)).toEqual([{ opacity: [0, 1] }]);
+
+    await user.click(button);
+    expect(movesOf(photo)[1]).toMatchObject({ opacity: [1, 0] });
+    expect(movesOf(button)[1]).toMatchObject({ opacity: [1, 0] });
   });
 });
 

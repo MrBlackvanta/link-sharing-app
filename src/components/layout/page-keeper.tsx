@@ -1,5 +1,6 @@
 "use client";
 
+import { startAnimatingChanges } from "@/components/motion";
 import { endRestoring } from "@/lib";
 import { restoreAccount, restorePage, useHasUnsavedChanges } from "@/store";
 import { useEffect } from "react";
@@ -11,6 +12,7 @@ export default function PageKeeper() {
     restorePage();
     void restoreAccount();
     endRestoring();
+    requestAnimationFrame(startAnimatingChanges);
   }, []);
 
   useEffect(() => {
