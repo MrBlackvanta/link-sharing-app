@@ -18,6 +18,10 @@ export default defineConfig({
         files: ["src/components/icons/logo.tsx"],
         rules: { "jsx-a11y/prefer-tag-over-role": "off" },
       },
+      {
+        files: ["src/views/editor/phone-preview.tsx"],
+        rules: { "jsx-a11y/no-noninteractive-tabindex": "off" },
+      },
     ],
   }),
 });

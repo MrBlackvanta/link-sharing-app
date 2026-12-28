@@ -1,5 +1,5 @@
-import { PhoneFrame } from "@/components/icons";
 import { EditorHeader } from "@/components/layout";
+import { EditorPhone } from "@/views/editor";
 
 export default function EditorLayout({
   children,
@@ -13,7 +13,7 @@ export default function EditorLayout({
           className="hidden rounded-card bg-white p-6 lg:block"
         >
           <div className="top-12 grid h-[calc(100dvh-12.375rem)] min-h-157.75 place-items-center tall:sticky">
-            <PhoneFrame />
+            <EditorPhone />
           </div>
         </aside>
         <main className="flex min-w-0 flex-col rounded-card bg-white">
