@@ -12,7 +12,7 @@ const notices: Record<ToastKind, Notice> = {
   },
   "save-failed": {
     Icon: SaveIcon,
-    message: "Couldn’t save your changes. This browser is blocking storage.",
+    message: "Couldn’t save. This browser is blocking storage.",
   },
   "save-first": {
     Icon: SaveIcon,
@@ -28,7 +28,7 @@ const notices: Record<ToastKind, Notice> = {
   },
   "copy-failed": {
     Icon: LinkIcon,
-    message: "Couldn’t copy the link. Copy it from the address bar instead.",
+    message: "Couldn’t copy the link. You can find it in Profile Details.",
   },
   "login-failed": {
     Icon: ProfileIcon,
@@ -37,6 +37,42 @@ const notices: Record<ToastKind, Notice> = {
   "account-failed": {
     Icon: ProfileIcon,
     message: "Couldn’t create your account. Please try again in a moment.",
+  },
+  "too-many-tries": {
+    Icon: ProfileIcon,
+    message: "Too many tries. Wait a while, then try again.",
+  },
+  "account-first": {
+    Icon: ProfileIcon,
+    message: "Create an account to get a link you can share.",
+  },
+  "draft-kept": {
+    Icon: SaveIcon,
+    message: "Save this page, or reload to open your account’s.",
+  },
+  "save-not-sent": {
+    Icon: SaveIcon,
+    message: "Couldn’t save. Check your connection.",
+  },
+  "saved-here-only": {
+    Icon: SaveIcon,
+    message: "Saved in this browser only. Log in to publish it.",
+  },
+  "logged-out": {
+    Icon: ProfileIcon,
+    message: "You’re logged out.",
+  },
+  "logout-failed": {
+    Icon: ProfileIcon,
+    message: "Couldn’t log you out. Check your connection.",
+  },
+  "account-deleted": {
+    Icon: ProfileIcon,
+    message: "Your account and your page are gone.",
+  },
+  "delete-failed": {
+    Icon: ProfileIcon,
+    message: "Couldn’t delete it. Check your connection.",
   },
 };
 

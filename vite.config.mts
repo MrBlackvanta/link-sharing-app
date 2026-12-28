@@ -9,11 +9,15 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["{src,server}/**/*.test.{ts,tsx}"],
     restoreMocks: true,
   },
   ...house({
     overrides: [
+      {
+        files: ["server/http.ts"],
+        rules: { "eslint/no-console": "off" },
+      },
       {
         files: ["src/components/icons/logo.tsx"],
         rules: { "jsx-a11y/prefer-tag-over-role": "off" },

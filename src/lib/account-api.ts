@@ -1,33 +1,61 @@
-import type { AccountProblems, LoginDetails } from "./account";
-import { PROBLEMS } from "./problems";
+import type { LoginDetails } from "./account";
+import { toPage } from "./page";
+import type { Page } from "./types";
 
 const TIMEOUT_MS = 15_000;
 
-async function postDetails(
-  path: string,
-  { email, password }: LoginDetails,
-  refusals: Record<number, AccountProblems>,
-): Promise<AccountProblems> {
-  const { status } = await fetch(path, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: email.trim(), password }),
+export type AccountDetails = {
+  email: string;
+  handle: string | null;
+  page: Page | null;
+};
+
+export class RefusedError extends Error {
+  constructor(readonly status: number) {
+    super(`The server answered ${status}`);
+  }
+}
+
+async function send(method: string, path: string, body?: object) {
+  const response = await fetch(path, {
+    method,
+    headers: body && { "content-type": "application/json" },
+    body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-
-  if (status === 204) return {};
-  if (status in refusals) return refusals[status];
-  throw new Error(`${path} answered ${status}`);
+  if (!response.ok) throw new RefusedError(response.status);
+  return response;
 }
 
-export function logIn(details: LoginDetails) {
-  return postDetails("/api/login", details, {
-    401: { password: PROBLEMS.password },
-  });
+async function readDetails(response: Response): Promise<AccountDetails> {
+  const { email, handle, page } = (await response.json()) as AccountDetails;
+  if (typeof email !== "string") throw new RefusedError(response.status);
+  return { email, handle, page: page && toPage(page) };
 }
 
-export function createAccount(details: LoginDetails) {
-  return postDetails("/api/account", details, {
-    409: { email: PROBLEMS.taken },
-  });
+export type EnterAccount = (
+  details: LoginDetails,
+  page: Page | null,
+) => Promise<AccountDetails>;
+
+export const sendLogin: EnterAccount = async ({ email, password }, page) =>
+  readDetails(await send("POST", "/api/session", { email, password, page }));
+
+export const sendNewAccount: EnterAccount = async ({ email, password }, page) =>
+  readDetails(await send("POST", "/api/account", { email, password, page }));
+
+export async function fetchAccount() {
+  return readDetails(await send("GET", "/api/account"));
+}
+
+export async function sendPage(page: Page) {
+  return readDetails(await send("PUT", "/api/page", page));
+}
+
+export async function sendLogout() {
+  await send("DELETE", "/api/session");
+}
+
+export async function sendAccountRemoval() {
+  await send("DELETE", "/api/account");
 }

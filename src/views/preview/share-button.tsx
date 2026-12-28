@@ -1,9 +1,18 @@
 "use client";
 
-import { copyText, isBlankPage } from "@/lib";
-import { showToast, useHasUnsavedChanges, useSaved } from "@/store";
+import { copyText, isBlankPage, publicPath } from "@/lib";
+import {
+  comeBackToShare,
+  showToast,
+  useAccount,
+  useHasUnsavedChanges,
+  useSaved,
+} from "@/store";
+import { useRouter } from "next/navigation";
 
 export default function ShareButton() {
+  const router = useRouter();
+  const account = useAccount();
   const saved = useSaved();
   const hasUnsavedChanges = useHasUnsavedChanges();
 
@@ -16,7 +25,14 @@ export default function ShareButton() {
       showToast("nothing-to-share");
       return;
     }
-    const isCopied = await copyText(window.location.href);
+    if (!account?.handle) {
+      comeBackToShare();
+      showToast("account-first");
+      router.push("/create-account");
+      return;
+    }
+    const address = `${window.location.origin}${publicPath(account.handle)}`;
+    const isCopied = await copyText(address);
     showToast(isCopied ? "link-copied" : "copy-failed");
   }
 

@@ -84,6 +84,10 @@
   @apply flex items-center justify-center rounded-control border border-purple px-6.5 py-2.5 font-semibold text-purple hover:bg-light-purple;
 }
 
+@utility v-btn-danger {
+  @apply flex items-center justify-center rounded-control bg-red px-6.75 py-2.75 font-semibold text-white not-aria-disabled:hover:shadow-focus;
+}
+
 @layer base {
   html {
     @apply overflow-y-scroll roomy:has-data-save-bar:scroll-pb-24 md:roomy:has-data-save-bar:scroll-pb-28;

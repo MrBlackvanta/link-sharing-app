@@ -10,7 +10,16 @@ export type ToastKind =
   | "link-copied"
   | "copy-failed"
   | "login-failed"
-  | "account-failed";
+  | "account-failed"
+  | "too-many-tries"
+  | "account-first"
+  | "draft-kept"
+  | "save-not-sent"
+  | "saved-here-only"
+  | "logged-out"
+  | "logout-failed"
+  | "account-deleted"
+  | "delete-failed";
 
 export const toast = createStore<{ id: number; kind: ToastKind } | null>(null);
 

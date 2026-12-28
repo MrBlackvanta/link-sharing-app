@@ -92,7 +92,7 @@ describe("saving links", () => {
 
     await user.type(field(1), "github.com/ben{Enter}");
 
-    expect(status()).toHaveTextContent(/^Couldn’t save your changes/);
+    expect(status()).toHaveTextContent(/^Couldn’t save/);
     expect(saved.getState().links).toHaveLength(0);
   });
 });

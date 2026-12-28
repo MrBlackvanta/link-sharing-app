@@ -1,7 +1,8 @@
 "use client";
 
 import { PasswordIcon } from "@/components/icons";
-import { createAccount, MIN_PASSWORD_LENGTH, newAccountProblems } from "@/lib";
+import { MIN_PASSWORD_LENGTH, newAccountProblems } from "@/lib";
+import { createAccount } from "@/store";
 import AccountForm, { type AccountFieldProps } from "./account-form";
 import { emailField } from "./email-field";
 
@@ -31,7 +32,6 @@ export default function CreateAccountForm() {
       fields={fields}
       submitLabel="Create new account"
       pendingLabel="Creating your account…"
-      failure="account-failed"
       findProblems={newAccountProblems}
       send={createAccount}
     >

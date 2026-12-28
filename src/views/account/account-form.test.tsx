@@ -1,7 +1,7 @@
 import CreateAccountPage from "@/app/(account)/create-account/page";
 import LoginPage from "@/app/(account)/login/page";
 import { Toast } from "@/components/layout";
-import { toast } from "@/store";
+import { account, comeBackToShare, draft, saved, toast } from "@/store";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -12,17 +12,22 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 const EMAIL = "ben@example.com";
 const PASSWORD = "correct horse";
 
+const accountResponse = () =>
+  Response.json({ email: EMAIL, handle: null, page: null });
+
 const answerWith = (status: number) =>
   vi
     .spyOn(globalThis, "fetch")
-    .mockImplementation(() => Promise.resolve(new Response(null, { status })));
+    .mockImplementation(async () =>
+      status === 200 ? accountResponse() : new Response(null, { status }),
+    );
 
 function holdAnswer() {
   const { promise, resolve } = Promise.withResolvers<Response>();
   const request = vi.spyOn(globalThis, "fetch").mockReturnValue(promise);
-  const answer = (status: number) =>
+  const answer = () =>
     act(async () => {
-      resolve(new Response(null, { status }));
+      resolve(accountResponse());
       await promise;
     });
   return { request, answer };
@@ -31,6 +36,10 @@ function holdAnswer() {
 beforeEach(() => {
   router.push.mockClear();
   toast.setState(null);
+  localStorage.clear();
+  account.setState(null);
+  draft.setState(draft.getInitialState());
+  saved.setState(saved.getInitialState());
 });
 
 function open(page: React.ReactNode) {
@@ -47,7 +56,7 @@ const field = (name: string) => screen.getByLabelText(name);
 const press = (name: string) => screen.getByRole("button", { name });
 
 async function logIn(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(field("Email address"), ` ${EMAIL} `);
+  await user.type(field("Email address"), EMAIL);
   await user.type(field("Password"), PASSWORD);
   await user.click(press("Login"));
 }
@@ -111,7 +120,7 @@ describe("moving between the two pages", () => {
 
 describe("a form with a mistake in it", () => {
   it("is not sent, and focus goes to the first mistake", async () => {
-    const request = answerWith(204);
+    const request = answerWith(200);
     const user = open(<LoginPage />);
 
     await user.click(press("Login"));
@@ -180,8 +189,8 @@ describe("a form with a mistake in it", () => {
 });
 
 describe("logging in", () => {
-  it("sends the trimmed email and the password, then opens the editor", async () => {
-    const request = answerWith(204);
+  it("sends the email and the password, then opens the editor", async () => {
+    const request = answerWith(200);
     const user = open(<LoginPage />);
     await logIn(user);
 
@@ -190,8 +199,12 @@ describe("logging in", () => {
       string,
       { method: string; body: string },
     ];
-    expect([path, method]).toEqual(["/api/login", "POST"]);
-    expect(JSON.parse(body)).toEqual({ email: EMAIL, password: PASSWORD });
+    expect([path, method]).toEqual(["/api/session", "POST"]);
+    expect(JSON.parse(body)).toEqual({
+      email: EMAIL,
+      password: PASSWORD,
+      page: null,
+    });
     expect(router.push).toHaveBeenCalledExactlyOnceWith("/");
   });
 
@@ -211,7 +224,7 @@ describe("logging in", () => {
 
 describe("creating an account", () => {
   it("sends the details once and opens the editor", async () => {
-    const request = answerWith(204);
+    const request = answerWith(200);
     const user = open(<CreateAccountPage />);
     await signUp(user);
 
@@ -220,8 +233,24 @@ describe("creating an account", () => {
       { body: string },
     ];
     expect(path).toBe("/api/account");
-    expect(JSON.parse(body)).toEqual({ email: EMAIL, password: PASSWORD });
+    expect(JSON.parse(body)).toEqual({
+      email: EMAIL,
+      password: PASSWORD,
+      page: null,
+    });
     expect(router.push).toHaveBeenCalledExactlyOnceWith("/");
+  });
+
+  it("goes back to sharing, once, for whoever came from there", async () => {
+    answerWith(200);
+    comeBackToShare();
+    const user = open(<CreateAccountPage />);
+
+    await signUp(user);
+    expect(router.push).toHaveBeenLastCalledWith("/preview");
+
+    await user.click(press("Create new account"));
+    expect(router.push).toHaveBeenLastCalledWith("/");
   });
 
   it("says when the email already has an account", async () => {
@@ -250,7 +279,7 @@ describe("while the answer is on its way", () => {
     await user.type(field("Password"), "{Enter}");
     expect(request).toHaveBeenCalledOnce();
 
-    await answer(204);
+    await answer();
     expect(router.push).toHaveBeenCalledOnce();
   });
 });
@@ -258,7 +287,7 @@ describe("while the answer is on its way", () => {
 describe("when there is no usable answer", () => {
   const LOGIN_FAILED = "Couldn’t log you in. Please try again in a moment.";
 
-  it.each([200, 404, 405, 500])(
+  it.each([204, 404, 405, 500, 503])(
     "treats a %i as a failure, never as a login",
     async (status) => {
       answerWith(status);
@@ -271,6 +300,28 @@ describe("when there is no usable answer", () => {
     },
   );
 
+  it.each(["<!doctype html>", "{}", "null"])(
+    "isn’t fooled by a 200 that says %j",
+    async (body) => {
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(body));
+      const user = open(<LoginPage />);
+      await logIn(user);
+
+      expect(screen.getByRole("status")).toHaveTextContent(LOGIN_FAILED);
+      expect(router.push).not.toHaveBeenCalled();
+    },
+  );
+
+  it("asks for patience after too many tries", async () => {
+    answerWith(429);
+    const user = open(<LoginPage />);
+    await logIn(user);
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Too many tries. Wait a while, then try again.",
+    );
+  });
+
   it("keeps what was typed and lets it be sent again", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("offline"));
     const user = open(<LoginPage />);
@@ -279,7 +330,7 @@ describe("when there is no usable answer", () => {
     expect(screen.getByRole("status")).toHaveTextContent(LOGIN_FAILED);
     expect(field("Password")).toHaveValue(PASSWORD);
 
-    answerWith(204);
+    answerWith(200);
     await user.click(press("Login"));
     expect(router.push).toHaveBeenCalledOnce();
   });
@@ -295,7 +346,7 @@ describe("when there is no usable answer", () => {
   });
 
   it("gives up on a server that never replies", async () => {
-    const request = answerWith(204);
+    const request = answerWith(200);
     const timeout = vi.spyOn(AbortSignal, "timeout");
     const user = open(<LoginPage />);
     await logIn(user);

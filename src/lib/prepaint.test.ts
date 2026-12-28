@@ -1,4 +1,4 @@
-import { PAGE_KEY } from "@/data";
+import { ACCOUNT_KEY, PAGE_KEY } from "@/data";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { endRestoring, PREPAINT_SCRIPT } from "./prepaint";
 
@@ -28,6 +28,20 @@ describe("PREPAINT_SCRIPT", () => {
     endRestoring();
     expect(root).not.toHaveAttribute("data-restoring-links");
     expect(root.style.getPropertyValue("--saved-links")).toBe("");
+  });
+
+  it("holds the account card back while it isn’t known who is logged in", () => {
+    localStorage.setItem(ACCOUNT_KEY, "{}");
+    runWith(null);
+
+    expect(root).toHaveAttribute("data-restoring-account");
+
+    endRestoring();
+    expect(root).not.toHaveAttribute("data-restoring-account");
+
+    localStorage.clear();
+    runWith("{}");
+    expect(root).not.toHaveAttribute("data-restoring-account");
   });
 
   it("never lets a form reload the page with its answers in the address", () => {

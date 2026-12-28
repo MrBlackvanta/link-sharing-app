@@ -1,10 +1,21 @@
 import PreviewPage from "@/app/preview/page";
 import { PageKeeper, Toast } from "@/components/layout";
 import { PAGE_KEY } from "@/data";
-import { changeLink, changeProfile, draft, saved, toast } from "@/store";
+import {
+  account,
+  changeLink,
+  changeProfile,
+  draft,
+  saved,
+  takePathAfterEntering,
+  toast,
+} from "@/store";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const ben = {
   firstName: "Ben",
@@ -28,6 +39,9 @@ beforeEach(() => {
   draft.setState(draft.getInitialState());
   saved.setState(saved.getInitialState());
   toast.setState(null);
+  account.setState(null);
+  router.push.mockClear();
+  takePathAfterEntering();
 });
 
 function open(page: object = {}) {
@@ -114,28 +128,51 @@ describe("the page people will see", () => {
 });
 
 describe("Share Link", () => {
-  it("copies the address and says so", async () => {
+  const logIn = () =>
+    act(() =>
+      account.setState({ email: "me@example.com", handle: "ben-wright-4f2k" }),
+    );
+
+  it("copies the public address and says so", async () => {
     const { user, writeText } = open({ profile: ben, links: [github] });
+    logIn();
 
     await user.click(share());
 
-    expect(writeText).toHaveBeenCalledExactlyOnceWith(window.location.href);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      "http://localhost:3000/u/ben-wright-4f2k",
+    );
     expect(status()).toHaveTextContent(
       "The link has been copied to your clipboard!",
     );
   });
 
-  it("admits it when the browser refuses", async () => {
+  it("points to where the address is when the browser refuses", async () => {
     const { user, writeText } = open({ profile: ben });
+    logIn();
     writeText.mockRejectedValue(new DOMException("no", "NotAllowedError"));
 
     await user.click(share());
 
-    expect(status()).toHaveTextContent(/^Couldn’t copy the link/);
+    expect(status()).toHaveTextContent(
+      "Couldn’t copy the link. You can find it in Profile Details.",
+    );
+  });
+
+  it("asks for an account, and comes back here afterwards", async () => {
+    const { user, writeText } = open({ profile: ben });
+
+    await user.click(share());
+
+    expect(status()).toHaveTextContent(/^Create an account to get a link/);
+    expect(router.push).toHaveBeenCalledExactlyOnceWith("/create-account");
+    expect(takePathAfterEntering()).toBe("/preview");
+    expect(writeText).not.toHaveBeenCalled();
   });
 
   it("asks for a save first, so nobody is sent an old page", async () => {
     const { user, writeText } = open({ profile: ben });
+    logIn();
     act(() => changeProfile({ email: "" }));
 
     await user.click(share());
@@ -145,11 +182,11 @@ describe("Share Link", () => {
   });
 
   it("has nothing to share on an empty page", async () => {
-    const { user, writeText } = open();
+    const { user } = open();
 
     await user.click(share());
 
     expect(status()).toHaveTextContent(/^There’s nothing to share yet/);
-    expect(writeText).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
   });
 });

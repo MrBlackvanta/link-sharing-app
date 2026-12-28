@@ -6,6 +6,12 @@ export function readStorage(key: string) {
   }
 }
 
+export function removeStorage(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
+
 export function writeStorage(key: string, value: string) {
   try {
     localStorage.setItem(key, value);

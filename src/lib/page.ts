@@ -6,7 +6,11 @@ import type { Page, Profile, ProfileLink } from "./types";
 export const emptyPage: Page = { profile: emptyProfile, links: [] };
 
 export function parsePage(text: string | null): Page {
-  const page = parseRecord(text);
+  return toPage(parseJson(text));
+}
+
+export function toPage(value: unknown): Page {
+  const page = toRecord(value);
   return { profile: toProfile(page.profile), links: toLinks(page.links) };
 }
 
@@ -65,11 +69,11 @@ function isPlatform(value: unknown): value is PlatformId {
   return typeof value === "string" && Object.hasOwn(platformById, value);
 }
 
-function parseRecord(text: string | null) {
+function parseJson(text: string | null): unknown {
   try {
-    return toRecord(JSON.parse(text ?? "null"));
+    return JSON.parse(text ?? "null");
   } catch {
-    return {};
+    return null;
   }
 }
 

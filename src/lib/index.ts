@@ -10,6 +10,7 @@ export * from "./prepaint";
 export * from "./problems";
 export * from "./profile";
 export * from "./profile-url";
+export * from "./public-path";
 export * from "./reorder";
 export type * from "./types";
 export * from "./viewport";

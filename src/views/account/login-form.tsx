@@ -1,7 +1,8 @@
 "use client";
 
 import { PasswordIcon } from "@/components/icons";
-import { logIn, loginProblems } from "@/lib";
+import { loginProblems } from "@/lib";
+import { logIn } from "@/store";
 import AccountForm, { type AccountFieldProps } from "./account-form";
 import { emailField } from "./email-field";
 
@@ -23,7 +24,6 @@ export default function LoginForm() {
       fields={fields}
       submitLabel="Login"
       pendingLabel="Logging in…"
-      failure="login-failed"
       findProblems={loginProblems}
       send={logIn}
     />

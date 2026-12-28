@@ -1,7 +1,7 @@
 "use client";
 
 import { endRestoring } from "@/lib";
-import { restorePage, useHasUnsavedChanges } from "@/store";
+import { restoreAccount, restorePage, useHasUnsavedChanges } from "@/store";
 import { useEffect } from "react";
 
 export default function PageKeeper() {
@@ -9,6 +9,7 @@ export default function PageKeeper() {
 
   useEffect(() => {
     restorePage();
+    void restoreAccount();
     endRestoring();
   }, []);
 

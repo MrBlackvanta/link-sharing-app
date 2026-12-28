@@ -13,7 +13,7 @@ import {
   type ProfileLink,
 } from "@/lib";
 import { createStore, useStore } from "./create-store";
-import { readStorage, writeStorage } from "./storage";
+import { readStorage, removeStorage, writeStorage } from "./storage";
 
 export const draft = createStore<Page>(emptyPage);
 export const saved = createStore<Page>(emptyPage);
@@ -36,12 +36,13 @@ export function restorePage() {
   draft.setState(page);
 }
 
-export function savePage(changes: Partial<Page>) {
-  const page = { ...parsePage(readStorage(PAGE_KEY)), ...changes };
-  if (!writeStorage(PAGE_KEY, JSON.stringify(page))) return false;
+export function writePage(page: Page) {
+  return writeStorage(PAGE_KEY, JSON.stringify(page));
+}
+
+export function keepSaved(page: Page) {
+  if (!writePage(page)) removeStorage(PAGE_KEY);
   saved.setState(page);
-  draft.setState({ ...draft.getState(), ...changes });
-  return true;
 }
 
 export function changeProfile(changes: Partial<Profile>) {

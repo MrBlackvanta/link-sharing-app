@@ -2,7 +2,7 @@
 
 import { TextField } from "@/components/ui";
 import type { AccountField, AccountProblems, NewAccount } from "@/lib";
-import { showToast, type ToastKind } from "@/store";
+import { showToast, takePathAfterEntering, type ToastKind } from "@/store";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { flushSync } from "react-dom";
@@ -18,9 +18,8 @@ type AccountFormProps = React.PropsWithChildren<{
   fields: AccountFieldProps[];
   submitLabel: string;
   pendingLabel: string;
-  failure: ToastKind;
   findProblems: (account: NewAccount) => AccountProblems;
-  send: (account: NewAccount) => Promise<AccountProblems>;
+  send: (account: NewAccount) => Promise<AccountProblems | ToastKind>;
 }>;
 
 const hasAny = (problems: AccountProblems) => Object.keys(problems).length > 0;
@@ -42,7 +41,6 @@ export default function AccountForm({
   fields,
   submitLabel,
   pendingLabel,
-  failure,
   findProblems,
   send,
   children,
@@ -69,10 +67,10 @@ export default function AccountForm({
     }
 
     startTransition(async () => {
-      const refused = await send(account).catch(() => null);
-      if (!refused) showToast(failure);
+      const refused = await send(account);
+      if (typeof refused === "string") showToast(refused);
       else if (hasAny(refused)) reject(form, refused);
-      else router.push("/");
+      else router.push(takePathAfterEntering());
     });
   }
 

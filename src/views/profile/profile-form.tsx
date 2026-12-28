@@ -10,6 +10,7 @@ import {
   type ProfileProblems,
 } from "@/lib";
 import { changeProfile, useDraft } from "@/store";
+import { AccountCard } from "@/views/account";
 import { EditorForm } from "@/views/editor";
 import { useState } from "react";
 import PhotoPicker from "./photo-picker";
@@ -86,6 +87,7 @@ export default function ProfileForm({ children }: React.PropsWithChildren) {
             />
           ))}
         </div>
+        <AccountCard />
       </div>
     </EditorForm>
   );
