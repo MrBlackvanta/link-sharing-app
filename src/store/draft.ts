@@ -1,6 +1,7 @@
 import {
   emptyProfile,
   withChangedLink,
+  withMovedLink,
   withNewLink,
   withoutLink,
   type LinkChanges,
@@ -35,4 +36,8 @@ export function removeLink(id: string) {
 
 export function changeLink(id: string, changes: LinkChanges) {
   setLinks((links) => withChangedLink(links, id, changes));
+}
+
+export function moveLink(id: string, to: number) {
+  setLinks((links) => withMovedLink(links, id, to));
 }

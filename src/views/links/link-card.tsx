@@ -1,41 +1,53 @@
-import { DragHandleIcon, LinkIcon } from "@/components/icons";
+import { LinkIcon } from "@/components/icons";
 import { TextField } from "@/components/ui";
 import { platformById } from "@/data";
 import type { ProfileLink } from "@/lib";
 import { changeLink } from "@/store";
 import { useId } from "react";
+import CardHeader from "./card-header";
 import PlatformSelect from "./platform-select";
+import type { Reorder } from "./use-reorder";
 
 type LinkCardProps = {
   link: ProfileLink;
-  position: number;
+  index: number;
+  count: number;
+  reorder: Reorder;
   onRemove: () => void;
 };
 
-export default function LinkCard({ link, position, onRemove }: LinkCardProps) {
+export default function LinkCard({
+  link,
+  index,
+  count,
+  reorder,
+  onRemove,
+}: LinkCardProps) {
   const headingId = useId();
+  const mode = reorder.modeOf(link.id);
+  const place = reorder.placeOf(index);
 
   return (
-    <li>
+    <li
+      data-dragging={mode === "dragging" || undefined}
+      data-shifted={place.shift !== 0 || undefined}
+      style={{ "--shift": `${place.shift}px` } as React.CSSProperties}
+      className="group/card data-dragging:relative data-dragging:z-20 data-dragging:translate-y-(--drag-y) data-shifted:translate-y-(--shift)"
+    >
       <fieldset
         aria-labelledby={headingId}
-        className="space-y-3 rounded-card bg-light-grey p-5"
+        data-lifted={mode === "lifted" || undefined}
+        className="space-y-3 rounded-card bg-light-grey p-5 group-data-dragging/card:shadow-float data-lifted:shadow-focus data-lifted:inset-ring data-lifted:inset-ring-purple"
       >
-        <div className="flex items-center gap-2 text-grey">
-          <DragHandleIcon />
-          <h2 id={headingId} className="grow font-bold">
-            Link #{position}
-          </h2>
-          <button
-            type="button"
-            onClick={(event) => {
-              if (event.detail < 2) onRemove();
-            }}
-            className="hover:text-purple"
-          >
-            Remove<span className="sr-only"> link #{position}</span>
-          </button>
-        </div>
+        <CardHeader
+          headingId={headingId}
+          index={index}
+          position={place.index + 1}
+          count={count}
+          reorder={reorder}
+          isLifted={mode === "lifted"}
+          onRemove={onRemove}
+        />
         <PlatformSelect
           value={link.platform}
           onChange={(platform) => changeLink(link.id, { platform })}

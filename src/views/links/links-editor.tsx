@@ -4,14 +4,17 @@ import { MAX_LINKS } from "@/lib";
 import { addLink, removeLink, useDraft } from "@/store";
 import { useId, useRef } from "react";
 import { flushSync } from "react-dom";
+import { REORDER_HINT_ID } from "./card-header";
 import EmptyLinks from "./empty-links";
 import LinkCard from "./link-card";
+import { useReorder } from "./use-reorder";
 
 export default function LinksEditor() {
   const { links } = useDraft();
   const limitId = useId();
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
+  const reorder = useReorder(links, listRef);
   const isFull = links.length >= MAX_LINKS;
 
   function addAndFocus() {
@@ -27,7 +30,8 @@ export default function LinksEditor() {
     const cards = listRef.current?.children;
     const neighbour = cards?.[Math.min(index, cards.length - 1)];
     const target =
-      neighbour?.querySelector<HTMLElement>("button") ?? addButtonRef.current;
+      neighbour?.querySelector<HTMLElement>("[data-remove]") ??
+      addButtonRef.current;
     target?.focus();
   }
 
@@ -58,12 +62,21 @@ export default function LinksEditor() {
             <LinkCard
               key={link.id}
               link={link}
-              position={index + 1}
+              index={index}
+              count={links.length}
+              reorder={reorder}
               onRemove={() => removeAndFocus(link.id, index)}
             />
           ))}
         </ol>
       )}
+      <p id={REORDER_HINT_ID} hidden>
+        Press Space to pick up the link, the arrow keys to move it, and Space
+        again to drop it. Escape puts it back.
+      </p>
+      <p aria-live="assertive" aria-atomic="true" className="sr-only">
+        {reorder.announcement}
+      </p>
     </div>
   );
 }

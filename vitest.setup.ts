@@ -6,6 +6,10 @@ import { afterEach, beforeEach, vi } from "vite-plus/test";
 beforeEach(() => {
   installMatchMedia();
   Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.setPointerCapture = vi.fn();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});

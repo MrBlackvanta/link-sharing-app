@@ -1,4 +1,5 @@
 import { platforms, type PlatformId } from "@/data";
+import { withItemMoved } from "./reorder";
 import type { ProfileLink } from "./types";
 
 export const MAX_LINKS = 20;
@@ -26,4 +27,10 @@ export function withChangedLink(
   changes: LinkChanges,
 ) {
   return links.map((link) => (link.id === id ? { ...link, ...changes } : link));
+}
+
+export function withMovedLink(links: ProfileLink[], id: string, to: number) {
+  const from = links.findIndex((link) => link.id === id);
+  if (from === -1 || from === to) return links;
+  return withItemMoved(links, from, to);
 }

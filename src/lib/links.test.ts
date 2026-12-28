@@ -4,6 +4,7 @@ import {
   MAX_LINKS,
   nextPlatform,
   withChangedLink,
+  withMovedLink,
   withNewLink,
   withoutLink,
 } from "./links";
@@ -56,6 +57,18 @@ describe("editing the list", () => {
 
     expect(withoutLink(links, "link-1")).toEqual([links[0], links[2]]);
     expect(withoutLink(links, "missing")).toEqual(links);
+  });
+
+  it("moves a link, and leaves the list alone when there is nothing to move", () => {
+    const links = toLinks(["github", "youtube", "linkedin"]);
+
+    expect(withMovedLink(links, "link-0", 2)).toEqual([
+      links[1],
+      links[2],
+      links[0],
+    ]);
+    expect(withMovedLink(links, "link-1", 1)).toBe(links);
+    expect(withMovedLink(links, "missing", 0)).toBe(links);
   });
 
   it("changes one field of one link and leaves the rest alone", () => {
