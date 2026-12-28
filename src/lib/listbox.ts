@@ -30,9 +30,9 @@ export function findByPrefix(names: string[], typed: string, from: number) {
 
 export function opensUpward(
   trigger: { top: number; bottom: number },
-  viewportHeight: number,
+  visibleBottom: number,
   needed: number,
 ) {
-  const roomBelow = viewportHeight - trigger.bottom;
+  const roomBelow = visibleBottom - trigger.bottom;
   return roomBelow < needed && trigger.top > roomBelow;
 }

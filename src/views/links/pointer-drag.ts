@@ -1,4 +1,4 @@
-import { clampOffset, dropIndex, edgeScrollSpeed } from "@/lib";
+import { clampOffset, dropIndex, edgeScrollSpeed, visibleBottom } from "@/lib";
 
 export const DRAG_DISTANCE = 5;
 export const LONGEST_FRAME_MS = 32;
@@ -85,7 +85,7 @@ export function followPointer({
     }
     const elapsed = Math.min(now - previousFrame, LONGEST_FRAME_MS);
     previousFrame = now;
-    const speed = edgeScrollSpeed(pointerY, window.innerHeight);
+    const speed = edgeScrollSpeed(pointerY, visibleBottom());
     if (speed !== 0) {
       window.scrollBy(0, speed * elapsed);
       follow();

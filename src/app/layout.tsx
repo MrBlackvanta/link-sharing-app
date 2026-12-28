@@ -1,6 +1,6 @@
-import { Signature } from "@/components/layout";
+import { PageKeeper, Signature, Toast } from "@/components/layout";
 import { SITE_URL } from "@/data";
-import { openGraphBase, twitterBase } from "@/lib";
+import { openGraphBase, PREPAINT_SCRIPT, twitterBase } from "@/lib";
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
@@ -30,10 +30,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${instrumentSans.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${instrumentSans.variable} antialiased`}
+      suppressHydrationWarning
+    >
       <body className="relative flex min-h-dvh flex-col">
+        <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
+        <PageKeeper />
         {children}
         <Signature />
+        <Toast />
       </body>
     </html>
   );

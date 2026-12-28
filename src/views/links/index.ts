@@ -1,1 +1,1 @@
-export { default as LinksEditor } from "./links-editor";
+export { default as LinksForm } from "./links-form";

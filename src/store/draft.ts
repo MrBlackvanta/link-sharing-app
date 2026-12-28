@@ -1,24 +1,46 @@
+import { PAGE_KEY } from "@/data";
 import {
-  emptyProfile,
+  emptyPage,
+  isSamePage,
+  parsePage,
   withChangedLink,
   withMovedLink,
   withNewLink,
   withoutLink,
   type LinkChanges,
-  type Profile,
+  type Page,
   type ProfileLink,
 } from "@/lib";
 import { createStore, useStore } from "./create-store";
+import { readStorage, writeStorage } from "./storage";
 
-type Draft = {
-  profile: Profile;
-  links: ProfileLink[];
-};
-
-export const draft = createStore<Draft>({ profile: emptyProfile, links: [] });
+export const draft = createStore<Page>(emptyPage);
+export const saved = createStore<Page>(emptyPage);
 
 export function useDraft() {
   return useStore(draft);
+}
+
+export function useSaved() {
+  return useStore(saved);
+}
+
+export function useHasUnsavedChanges() {
+  return !isSamePage(useDraft(), useSaved());
+}
+
+export function restorePage() {
+  const page = parsePage(readStorage(PAGE_KEY));
+  saved.setState(page);
+  draft.setState(page);
+}
+
+export function saveLinks(links: ProfileLink[]) {
+  const page = { ...parsePage(readStorage(PAGE_KEY)), links };
+  if (!writeStorage(PAGE_KEY, JSON.stringify(page))) return false;
+  saved.setState(page);
+  setLinks(() => links);
+  return true;
 }
 
 function setLinks(change: (links: ProfileLink[]) => ProfileLink[]) {
@@ -27,7 +49,7 @@ function setLinks(change: (links: ProfileLink[]) => ProfileLink[]) {
 }
 
 export function addLink() {
-  setLinks((links) => withNewLink(links, crypto.randomUUID()));
+  setLinks((links) => withNewLink(links, newId()));
 }
 
 export function removeLink(id: string) {
@@ -40,4 +62,9 @@ export function changeLink(id: string, changes: LinkChanges) {
 
 export function moveLink(id: string, to: number) {
   setLinks((links) => withMovedLink(links, id, to));
+}
+
+function newId() {
+  const [first, second] = crypto.getRandomValues(new Uint32Array(2));
+  return `${first.toString(36)}${second.toString(36)}`;
 }

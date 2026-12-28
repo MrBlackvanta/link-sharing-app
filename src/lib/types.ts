@@ -12,3 +12,8 @@ export type Profile = {
   email: string;
   photo: string | null;
 };
+
+export type Page = {
+  profile: Profile;
+  links: ProfileLink[];
+};

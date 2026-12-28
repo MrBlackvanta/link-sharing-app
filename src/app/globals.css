@@ -5,6 +5,7 @@
 @source not "../**/*.test.tsx";
 
 @custom-variant tall (@media (min-height: 45rem));
+@custom-variant roomy (@media (min-height: 30rem));
 
 @theme {
   --color-*: initial;
@@ -66,7 +67,11 @@
 }
 
 @utility v-field {
-  @apply w-full rounded-control border border-line bg-white py-2.75 pr-3.75 outline-transparent focus-visible:border-purple focus-visible:shadow-focus;
+  @apply w-full rounded-control border border-line bg-white py-2.75 pr-3.75 outline-transparent focus-visible:border-purple focus-visible:shadow-focus aria-invalid:border-red;
+}
+
+@utility v-btn-primary {
+  @apply flex items-center justify-center rounded-control bg-purple px-6.75 py-2.75 font-semibold text-white not-aria-disabled:hover:bg-hover-purple not-aria-disabled:hover:text-dark-grey not-aria-disabled:hover:shadow-focus;
 }
 
 @utility v-btn-secondary {
@@ -75,7 +80,7 @@
 
 @layer base {
   html {
-    @apply overflow-y-scroll;
+    @apply overflow-y-scroll roomy:has-data-save-bar:scroll-pb-24 md:roomy:has-data-save-bar:scroll-pb-28;
   }
 
   body {

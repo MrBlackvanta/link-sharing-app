@@ -1,7 +1,7 @@
 import { ChevronDownIcon } from "@/components/icons";
 import { PlatformIcon } from "@/components/platform";
 import { platformById, platforms, type PlatformId } from "@/data";
-import { findByPrefix, moveActive, opensUpward } from "@/lib";
+import { findByPrefix, moveActive, opensUpward, visibleBottom } from "@/lib";
 import { useEffect, useId, useRef, useState } from "react";
 
 const TYPING_PAUSE = 500;
@@ -43,7 +43,7 @@ export default function PlatformSelect({
       setIsUpward(
         opensUpward(
           triggerRef.current.getBoundingClientRect(),
-          window.innerHeight,
+          visibleBottom(),
           MENU_HEIGHT_WITH_GAP,
         ),
       );

@@ -13,6 +13,7 @@ type LinkCardProps = {
   index: number;
   count: number;
   reorder: Reorder;
+  problem: string | undefined;
   onRemove: () => void;
 };
 
@@ -21,6 +22,7 @@ export default function LinkCard({
   index,
   count,
   reorder,
+  problem,
   onRemove,
 }: LinkCardProps) {
   const headingId = useId();
@@ -54,8 +56,9 @@ export default function LinkCard({
         />
         <TextField
           label="Link"
+          error={problem}
           Icon={LinkIcon}
-          type="url"
+          inputMode="url"
           value={link.url}
           onChange={(event) => changeLink(link.id, { url: event.target.value })}
           placeholder={`e.g. ${platformById[link.platform].example}`}

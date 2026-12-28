@@ -1,6 +1,10 @@
 export * from "./links";
 export * from "./listbox";
 export * from "./metadata";
+export * from "./page";
+export * from "./prepaint";
 export * from "./profile";
+export * from "./profile-url";
 export * from "./reorder";
 export type * from "./types";
+export * from "./viewport";

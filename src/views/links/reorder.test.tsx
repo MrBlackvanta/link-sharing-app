@@ -3,7 +3,7 @@ import { EditorPhone } from "@/views/editor";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import LinksEditor from "./links-editor";
+import LinksForm from "./links-form";
 import { DRAG_DISTANCE, LONGEST_FRAME_MS } from "./pointer-drag";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -28,7 +28,7 @@ function setUp(linkCount = 4) {
   render(
     <>
       <EditorPhone />
-      <LinksEditor />
+      <LinksForm />
     </>,
   );
   return userEvent.setup();

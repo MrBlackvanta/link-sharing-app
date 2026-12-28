@@ -1,6 +1,6 @@
 export default function EmptyLinks() {
   return (
-    <div className="flex grow flex-col items-center justify-center gap-6 rounded-card bg-light-grey px-5 py-11.5 text-center md:gap-10">
+    <div className="flex grow flex-col items-center justify-center gap-6 rounded-card bg-light-grey px-5 py-11.5 text-center in-data-restoring:invisible in-data-restoring:min-h-[calc(var(--saved-links)*15.75rem-1.5rem)] md:gap-10">
       <img
         src="/illustration-empty.svg"
         alt=""

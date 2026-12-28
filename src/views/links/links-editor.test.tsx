@@ -4,7 +4,7 @@ import { EditorPhone } from "@/views/editor";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import LinksEditor from "./links-editor";
+import LinksForm from "./links-form";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
@@ -17,7 +17,7 @@ function setUp(linkCount = 0) {
   render(
     <>
       <EditorPhone />
-      <LinksEditor />
+      <LinksForm />
     </>,
   );
   return userEvent.setup();

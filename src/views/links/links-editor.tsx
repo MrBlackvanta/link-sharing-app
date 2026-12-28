@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_LINKS } from "@/lib";
+import { linkProblem, MAX_LINKS, type ProfileLink } from "@/lib";
 import { addLink, removeLink, useDraft } from "@/store";
 import { useId, useRef } from "react";
 import { flushSync } from "react-dom";
@@ -9,7 +9,11 @@ import EmptyLinks from "./empty-links";
 import LinkCard from "./link-card";
 import { useReorder } from "./use-reorder";
 
-export default function LinksEditor() {
+type LinksEditorProps = {
+  rejected: ProfileLink[];
+};
+
+export default function LinksEditor({ rejected }: LinksEditorProps) {
   const { links } = useDraft();
   const limitId = useId();
   const addButtonRef = useRef<HTMLButtonElement>(null);
@@ -65,6 +69,7 @@ export default function LinksEditor() {
               index={index}
               count={links.length}
               reorder={reorder}
+              problem={rejected.includes(link) ? linkProblem(link) : undefined}
               onRemove={() => removeAndFocus(link.id, index)}
             />
           ))}
