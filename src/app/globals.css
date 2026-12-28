@@ -65,6 +65,10 @@
     var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+@utility v-field {
+  @apply w-full rounded-control border border-line bg-white py-2.75 pr-3.75 outline-transparent focus-visible:border-purple focus-visible:shadow-focus;
+}
+
 @utility v-btn-secondary {
   @apply flex items-center justify-center rounded-control border border-purple px-6.5 py-2.5 font-semibold text-purple hover:bg-light-purple;
 }

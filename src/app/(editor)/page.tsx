@@ -1,6 +1,7 @@
 import { PageIntro } from "@/components/ui";
 import { SITE_NAME } from "@/data";
 import { pageMetadata } from "@/lib";
+import { LinksEditor } from "@/views/links";
 
 export const metadata = pageMetadata({
   title: `${SITE_NAME} | All your links in one place`,
@@ -16,6 +17,7 @@ export default function LinksPage() {
         title="Customize your links"
         description="Add/edit/remove links below and then share all your profiles with the world!"
       />
+      <LinksEditor />
     </div>
   );
 }

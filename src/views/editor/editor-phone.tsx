@@ -1,16 +1,17 @@
 "use client";
 
-import { emptyProfile } from "@/lib";
+import { useDraft } from "@/store";
 import { usePathname } from "next/navigation";
 import PhonePreview from "./phone-preview";
 
 export default function EditorPhone() {
+  const { profile, links } = useDraft();
   const isLinksPage = usePathname() === "/";
 
   return (
     <PhonePreview
-      profile={emptyProfile}
-      links={[]}
+      profile={profile}
+      links={links}
       showEmptySlots={isLinksPage}
     />
   );

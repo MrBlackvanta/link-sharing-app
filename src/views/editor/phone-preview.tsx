@@ -1,7 +1,8 @@
 import { ArrowRightIcon, PhoneFrame } from "@/components/icons";
 import { platformColors, PlatformIcon } from "@/components/platform";
-import { platformNames } from "@/data";
+import { platformById } from "@/data";
 import { fullName, type Profile, type ProfileLink } from "@/lib";
+import { useEffect, useRef } from "react";
 import PhoneIdentity from "./phone-identity";
 
 const VISIBLE_SLOTS = 5;
@@ -17,6 +18,16 @@ export default function PhonePreview({
   links,
   showEmptySlots,
 }: PhonePreviewProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const previousCount = useRef(links.length);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const hasOneMore = links.length === previousCount.current + 1;
+    if (list && hasOneMore) list.scrollTop = list.scrollHeight;
+    previousCount.current = links.length;
+  }, [links.length]);
+
   const emptySlots = showEmptySlots
     ? Math.max(0, VISIBLE_SLOTS - links.length)
     : 0;
@@ -37,6 +48,7 @@ export default function PhonePreview({
         )}
         <PhoneIdentity profile={profile} />
         <ul
+          ref={listRef}
           aria-label="Links on your page"
           tabIndex={links.length > VISIBLE_SLOTS ? 0 : undefined}
           className="mt-14 grid min-h-0 scrollbar-none auto-rows-max gap-5 overflow-y-auto rounded-control"
@@ -47,7 +59,7 @@ export default function PhonePreview({
               className={`flex items-center gap-2 rounded-control px-4 py-3.25 text-caption ${platformColors[platform]}`}
             >
               <PlatformIcon platform={platform} />
-              <span className="grow">{platformNames[platform]}</span>
+              <span className="grow">{platformById[platform].name}</span>
               <ArrowRightIcon className="fill-(--arrow,currentColor)" />
             </li>
           ))}
