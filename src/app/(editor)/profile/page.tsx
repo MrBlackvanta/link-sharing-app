@@ -1,6 +1,7 @@
 import { PageIntro } from "@/components/ui";
 import { SITE_NAME } from "@/data";
 import { pageMetadata } from "@/lib";
+import { ProfileForm } from "@/views/profile";
 
 export const metadata = pageMetadata({
   title: `Profile Details | ${SITE_NAME}`,
@@ -11,11 +12,11 @@ export const metadata = pageMetadata({
 
 export default function ProfilePage() {
   return (
-    <div className="flex grow flex-col gap-10 p-6 md:p-10">
+    <ProfileForm>
       <PageIntro
         title="Profile Details"
         description="Add your details to create a personal touch to your profile."
       />
-    </div>
+    </ProfileForm>
   );
 }

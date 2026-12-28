@@ -46,6 +46,7 @@
   --text-phone-name: 1.125rem;
   --text-phone-name--font-weight: 600;
   --text-phone-email: 0.875rem;
+  --text-body: 1rem;
   --text-caption: 0.75rem;
 
   --tracking-*: initial;
@@ -67,7 +68,11 @@
 }
 
 @utility v-field {
-  @apply w-full rounded-control border border-line bg-white py-2.75 pr-3.75 outline-transparent focus-visible:border-purple focus-visible:shadow-focus aria-invalid:border-red;
+  @apply w-full rounded-control border border-line bg-white px-3.75 py-2.75 outline-transparent focus-visible:border-purple focus-visible:shadow-focus aria-invalid:border-red;
+}
+
+@utility v-field-row {
+  @apply md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:items-center md:gap-4 lg:grid-cols-[7.5rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)];
 }
 
 @utility v-btn-primary {

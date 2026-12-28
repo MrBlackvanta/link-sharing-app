@@ -1,7 +1,7 @@
 import { platforms, type PlatformId } from "@/data";
 import { describe, expect, it } from "vite-plus/test";
+import { PROBLEMS } from "./problems";
 import {
-  LINK_PROBLEMS,
   linkProblem,
   MAX_URL_LENGTH,
   profileUrl,
@@ -83,9 +83,9 @@ describe("profileUrl", () => {
 
 describe("linkProblem", () => {
   it.each([
-    ["", LINK_PROBLEMS.empty],
-    ["   ", LINK_PROBLEMS.empty],
-    ["gitlab.com/ben", LINK_PROBLEMS.wrong],
+    ["", PROBLEMS.empty],
+    ["   ", PROBLEMS.empty],
+    ["gitlab.com/ben", PROBLEMS.url],
     ["github.com/ben", undefined],
   ])("answers %j with %s", (url, expected) => {
     expect(linkProblem({ id: "a", platform: "github", url })).toBe(expected);

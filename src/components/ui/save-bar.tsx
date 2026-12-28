@@ -1,4 +1,8 @@
-export default function SaveBar({ isDisabled }: { isDisabled: boolean }) {
+export default function SaveBar({
+  isDisabled = false,
+}: {
+  isDisabled?: boolean;
+}) {
   return (
     <div
       data-save-bar
@@ -7,7 +11,7 @@ export default function SaveBar({ isDisabled }: { isDisabled: boolean }) {
       <button
         type="submit"
         aria-disabled={isDisabled || undefined}
-        className="ml-auto v-btn-primary w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-25 in-data-restoring:aria-disabled:opacity-100 md:w-auto"
+        className="ml-auto v-btn-primary w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-25 in-data-restoring-links:aria-disabled:opacity-100 md:w-auto"
       >
         Save
       </button>

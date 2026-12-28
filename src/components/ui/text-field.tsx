@@ -3,12 +3,14 @@ import { useId } from "react";
 type TextFieldProps = Omit<React.ComponentProps<"input">, "className"> & {
   label: string;
   error?: string;
-  Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  isRow?: boolean;
+  Icon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 };
 
 export default function TextField({
   label,
   error,
+  isRow,
   Icon,
   ...props
 }: TextFieldProps) {
@@ -16,28 +18,38 @@ export default function TextField({
   const errorId = useId();
 
   return (
-    <div className="relative">
-      <label htmlFor={inputId} className="block text-caption">
+    <div
+      data-row={isRow || undefined}
+      className="group/field data-row:v-field-row"
+    >
+      <label
+        htmlFor={inputId}
+        className="block text-caption md:group-data-row/field:text-body md:group-data-row/field:text-grey"
+      >
         {label}
+        {props.required && <span aria-hidden="true">*</span>}
       </label>
-      <div className="relative mt-1">
-        <Icon className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-grey" />
+      <div className="relative mt-1 md:group-data-row/field:mt-0">
+        {Icon && (
+          <Icon className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-grey" />
+        )}
         <input
           id={inputId}
+          data-with-icon={Icon ? true : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="v-field pl-10.75 placeholder:text-grey md:aria-invalid:pr-37"
+          className="v-field placeholder:text-grey data-with-icon:pl-10.75 md:aria-invalid:pr-37"
           {...props}
         />
+        {error && (
+          <p
+            id={errorId}
+            className="pointer-events-none absolute -top-5.5 right-0 text-caption text-red md:top-3.75 md:right-4"
+          >
+            {error}
+          </p>
+        )}
       </div>
-      {error && (
-        <p
-          id={errorId}
-          className="pointer-events-none absolute top-0 right-0 text-caption text-red md:top-9.25 md:right-4"
-        >
-          {error}
-        </p>
-      )}
     </div>
   );
 }

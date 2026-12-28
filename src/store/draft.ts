@@ -9,6 +9,7 @@ import {
   withoutLink,
   type LinkChanges,
   type Page,
+  type Profile,
   type ProfileLink,
 } from "@/lib";
 import { createStore, useStore } from "./create-store";
@@ -35,12 +36,17 @@ export function restorePage() {
   draft.setState(page);
 }
 
-export function saveLinks(links: ProfileLink[]) {
-  const page = { ...parsePage(readStorage(PAGE_KEY)), links };
+export function savePage(changes: Partial<Page>) {
+  const page = { ...parsePage(readStorage(PAGE_KEY)), ...changes };
   if (!writeStorage(PAGE_KEY, JSON.stringify(page))) return false;
   saved.setState(page);
-  setLinks(() => links);
+  draft.setState({ ...draft.getState(), ...changes });
   return true;
+}
+
+export function changeProfile(changes: Partial<Profile>) {
+  const current = draft.getState();
+  draft.setState({ ...current, profile: { ...current.profile, ...changes } });
 }
 
 function setLinks(change: (links: ProfileLink[]) => ProfileLink[]) {

@@ -1,5 +1,5 @@
 import { PAGE_KEY } from "@/data";
-import { addLink, changeLink, draft, saved, saveLinks } from "@/store";
+import { addLink, changeLink, draft, saved, savePage } from "@/store";
 import { act, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import PageKeeper from "./page-keeper";
@@ -25,12 +25,14 @@ function leavingAsksFirst() {
 describe("PageKeeper", () => {
   it("brings the saved page back and ends the wait", () => {
     localStorage.setItem(PAGE_KEY, JSON.stringify({ links: [link] }));
-    document.documentElement.dataset.restoring = "";
+    document.documentElement.dataset.restoringLinks = "";
 
     render(<PageKeeper />);
 
     expect(draft.getState().links).toEqual([link]);
-    expect(document.documentElement).not.toHaveAttribute("data-restoring");
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-restoring-links",
+    );
     expect(leavingAsksFirst()).toBe(false);
   });
 
@@ -41,7 +43,7 @@ describe("PageKeeper", () => {
     act(() => addLink());
     expect(leavingAsksFirst()).toBe(true);
 
-    act(() => void saveLinks(draft.getState().links));
+    act(() => void savePage(draft.getState()));
     expect(leavingAsksFirst()).toBe(false);
 
     act(() => changeLink(draft.getState().links[0].id, { url: "x" }));

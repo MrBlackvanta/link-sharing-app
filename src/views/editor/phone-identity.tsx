@@ -9,7 +9,7 @@ export default function PhoneIdentity({ profile }: PhoneIdentityProps) {
   const email = profile.email.trim();
 
   return (
-    <div className="flex shrink-0 flex-col items-center text-center">
+    <div className="flex shrink-0 flex-col items-center text-center in-data-[restoring-profile=name-only]:h-37 in-data-[restoring-profile=with-email]:h-44.25">
       {profile.photo ? (
         <img
           src={profile.photo}

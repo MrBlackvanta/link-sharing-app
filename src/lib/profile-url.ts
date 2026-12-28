@@ -1,12 +1,8 @@
 import type { PlatformId } from "@/data";
+import { PROBLEMS } from "./problems";
 import type { ProfileLink } from "./types";
 
 export const MAX_URL_LENGTH = 2048;
-
-export const LINK_PROBLEMS = {
-  empty: "Can’t be empty",
-  wrong: "Please check the URL",
-} as const;
 
 const ANY_PAGE = /^\/[^/]/;
 
@@ -60,8 +56,8 @@ export function profileUrl(platform: PlatformId, typed: string) {
 }
 
 export function linkProblem({ platform, url }: ProfileLink) {
-  if (!url.trim()) return LINK_PROBLEMS.empty;
-  if (!profileUrl(platform, url)) return LINK_PROBLEMS.wrong;
+  if (!url.trim()) return PROBLEMS.empty;
+  if (!profileUrl(platform, url)) return PROBLEMS.url;
   return undefined;
 }
 
